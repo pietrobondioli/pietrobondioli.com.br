@@ -9,9 +9,10 @@ interface Props {
 
 const { locale, heading, placeholder } = Astro.props;
 
-const repoId = import.meta.env.PUBLIC_GISCUS_REPO_ID ?? '';
-const category = import.meta.env.PUBLIC_GISCUS_CATEGORY ?? 'Announcements';
-const categoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID ?? '';
+const repo = 'pietrobondioli/pietrobondioli.com.br';
+const repoId = import.meta.env.PUBLIC_GISCUS_REPO_ID || 'R_kgDOWcp8OA';
+const category = import.meta.env.PUBLIC_GISCUS_CATEGORY || 'Announcements';
+const categoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID || 'DIC_kwDOWcp8OM4DODuu';
 const configured = Boolean(repoId && categoryId);
 const giscusLang = locale === 'pt' ? 'pt' : locale === 'es' ? 'es' : 'en';
 ---
@@ -25,7 +26,7 @@ const giscusLang = locale === 'pt' ? 'pt' : locale === 'es' ? 'es' : 'en';
     <div
       id="giscus-container"
       class="mt-6"
-      data-repo="pietrobondioli/pietrobondioli.com.br"
+      data-repo={repo}
       data-repo-id={repoId}
       data-category={category}
       data-category-id={categoryId}
