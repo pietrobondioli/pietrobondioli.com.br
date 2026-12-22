@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "error: gitleaks is required by .githooks/pre-commit but was not found in PATH." >&2
+  echo "Install it via:" >&2
+  echo "  Nix:      nix-env -iA nixpkgs.gitleaks  (or add pkgs.gitleaks to your profile)" >&2
+  echo "  Homebrew: brew install gitleaks" >&2
+  echo "  Go:       go install github.com/gitleaks/gitleaks/v8@latest" >&2
+  exit 1
+fi
+
+gitleaks protect --staged --redact
+
+npx biome check --error-on-warnings --staged --no-errors-on-unmatched

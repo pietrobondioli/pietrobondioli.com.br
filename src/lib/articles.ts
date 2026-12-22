@@ -19,7 +19,7 @@ export function estimateReadingTime(markdownBody: string): number {
   const withoutCode = markdownBody.replace(/```[\s\S]*?```/g, ' ');
   const plain = withoutCode
     .replace(/<[^>]+>/g, ' ')
-    .replace(/[#*_`>\[\]()!-]/g, ' ')
+    .replace(/[#*_`>[\]()!-]/g, ' ')
     .trim();
   const words = plain ? plain.split(/\s+/).length : 0;
   return Math.max(1, Math.round(words / 200));
@@ -36,7 +36,7 @@ export function sortArticlesDesc<T extends { data: { publishedAt: string; slug: 
 }
 
 export function buildTranslationMap<
-  T extends { data: { translationKey: string; lang: Locale; slug: string; title: string } }
+  T extends { data: { translationKey: string; lang: Locale; slug: string; title: string } },
 >(allArticles: T[]): Map<string, Partial<Record<Locale, { slug: string; title: string }>>> {
   const map = new Map<string, Partial<Record<Locale, { slug: string; title: string }>>>();
   for (const item of allArticles) {

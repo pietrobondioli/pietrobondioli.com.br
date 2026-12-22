@@ -1,6 +1,4 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
-
 @import "@fontsource/syne/700.css";
 @import "@fontsource/syne/800.css";
 @import "@fontsource/archivo/500.css";
@@ -11,6 +9,8 @@
 @import "@fontsource/inter/600.css";
 @import "@fontsource/ibm-plex-mono/400.css";
 @import "@fontsource/ibm-plex-mono/500.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Syne", sans-serif;
@@ -114,7 +114,10 @@
     background: var(--muted);
   }
 
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     text-wrap: balance;
   }
 
@@ -127,7 +130,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Shiki dual theme support */
+/* Shiki dual theme support (overrides inline styles emitted by Shiki) */
+/* biome-ignore-start lint/complexity/noImportantStyles: Shiki sets inline style attributes on code tokens */
 html.dark .astro-code,
 html.dark .astro-code span {
   color: var(--shiki-dark) !important;
@@ -140,6 +144,7 @@ html.dark .astro-code span {
 html:not(.dark) .astro-code {
   background-color: var(--code-bg) !important;
 }
+/* biome-ignore-end lint/complexity/noImportantStyles: Shiki sets inline style attributes on code tokens */
 
 /* Article reading typography */
 .article-prose {
@@ -225,17 +230,6 @@ html:not(.dark) .astro-code {
   font-style: italic;
 }
 
-.article-prose code:not(pre code) {
-  font-family: var(--font-mono);
-  font-size: 0.875em;
-  padding: 0.14em 0.38em;
-  border-radius: 4px;
-  background-color: var(--bg-elevated);
-  border: 1px solid var(--border);
-  color: var(--ink);
-  word-break: break-word;
-}
-
 .article-prose pre {
   font-family: var(--font-mono);
   font-size: 0.84rem;
@@ -253,6 +247,17 @@ html:not(.dark) .astro-code {
   padding: 0;
   border: 0;
   font-size: inherit;
+}
+
+.article-prose code:not(pre code) {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  padding: 0.14em 0.38em;
+  border-radius: 4px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  word-break: break-word;
 }
 
 .article-prose img {
@@ -294,11 +299,52 @@ html:not(.dark) .astro-code {
   margin: 2.25rem 0;
 }
 
+/* Zero-JS CSS scroll-driven reading progress bar */
+.reading-progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 50;
+  pointer-events: none;
+  background: transparent;
+}
+
+.reading-progress-bar {
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  transform-origin: 0% 50%;
+  transform: scaleX(0);
+}
+
+@supports (animation-timeline: scroll()) {
+  .reading-progress-bar {
+    animation: reading-progress-grow linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes reading-progress-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 /* View transition tuning */
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: 220ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 260ms;
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
@@ -307,9 +353,13 @@ html:not(.dark) .astro-code {
   html {
     scroll-behavior: auto;
   }
-  *, *::before, *::after {
+  /* biome-ignore-start lint/complexity/noImportantStyles: reduced-motion override must beat utility classes */
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  /* biome-ignore-end lint/complexity/noImportantStyles: reduced-motion override must beat utility classes */
 }

@@ -1,18 +1,18 @@
 ---
 import { getCollection, render } from 'astro:content';
 import { ArrowLeft, Languages } from 'lucide-react';
-import BaseLayout from '@/layouts/BaseLayout.astro';
 import ClapButton from '@/components/ClapButton';
 import GiscusComments from '@/components/GiscusComments.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { buildTranslationMap, estimateReadingTime, getArticleUrl } from '@/lib/articles';
 import {
   formatDate,
   LOCALE_NAMES,
   LOCALES,
+  type Locale,
   STRINGS,
   translateCategory,
-  type Locale,
 } from '@/lib/i18n';
-import { buildTranslationMap, estimateReadingTime, getArticleUrl } from '@/lib/articles';
 
 export async function getStaticPaths() {
   const all = await getCollection('articles');
@@ -45,9 +45,7 @@ for (const loc of LOCALES) {
   }
 }
 
-const otherTranslations = LOCALES.filter(
-  (loc) => loc !== locale && Boolean(translationUrls[loc])
-);
+const otherTranslations = LOCALES.filter((loc) => loc !== locale && Boolean(translationUrls[loc]));
 
 const clapsSingular = t.articles.clapsCount(1);
 const clapsPlural = t.articles.clapsCount(999).replace('999', '{n}');
@@ -60,6 +58,8 @@ const clapsPlural = t.articles.clapsCount(999).replace('999', '{n}');
   description={entry.data.excerpt}
   translationUrls={translationUrls}
   ogImage={entry.data.imageUrl}
+  showReadingProgress={true}
+  isArticlePage={true}
 >
   <article>
     <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
@@ -99,7 +99,10 @@ const clapsPlural = t.articles.clapsCount(999).replace('999', '{n}');
         <span>{t.articles.readingTime(readingMins)}</span>
       </div>
 
-      <h1 class="mt-4 font-display text-[clamp(1.9rem,4vw,2.9rem)] font-extrabold leading-[1.1] tracking-[-0.03em] text-[var(--ink)]">
+      <h1
+        transition:name={`article-title-${entry.data.slug}`}
+        class="mt-4 font-display text-[clamp(1.9rem,4vw,2.9rem)] font-extrabold leading-[1.1] tracking-[-0.03em] text-[var(--ink)]"
+      >
         {entry.data.title}
       </h1>
 

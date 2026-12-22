@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
 import { z } from 'astro/zod';
+import { describe, expect, it } from 'vitest';
 import { buildTranslationMap, estimateReadingTime, getArticleUrl } from '../src/lib/articles';
 import type { Locale } from '../src/lib/i18n';
 
@@ -31,7 +31,11 @@ function parseFrontmatter(content: string): { rawData: Record<string, unknown>; 
   if (!match) {
     throw new Error('Missing YAML frontmatter');
   }
-  const [, fm, body] = match;
+  const fm = match[1];
+  const body = match[2];
+  if (fm === undefined || body === undefined) {
+    throw new Error('Malformed YAML frontmatter');
+  }
   const rawData: Record<string, unknown> = {};
   for (const line of fm.split('\n')) {
     if (!line.trim()) continue;
@@ -115,11 +119,13 @@ describe('exported articles collection', () => {
 
     const corsEn = articles.find((a) => a.data.slug === 'cors-illustrated-guide');
     expect(corsEn).toBeDefined();
-    const corsGroup = map.get(corsEn!.data.translationKey);
+    if (!corsEn) return;
+    const corsGroup = map.get(corsEn.data.translationKey);
     expect(corsGroup?.en?.slug).toBe('cors-illustrated-guide');
     expect(corsGroup?.pt?.slug).toBeTruthy();
     expect(corsGroup?.es).toBeUndefined();
-    expect(getArticleUrl('en', corsGroup!.en!.slug)).toBe('/en/articles/cors-illustrated-guide');
+    const enSlug = corsGroup?.en?.slug ?? '';
+    expect(getArticleUrl('en', enSlug)).toBe('/en/articles/cors-illustrated-guide');
   });
 
   it('estimates positive reading time', () => {

@@ -39,7 +39,9 @@ function json(data: unknown, status = 200): Response {
   });
 }
 
-function parseParams(rawPath: string | string[] | undefined): { lang: string; slug: string } | null {
+function parseParams(
+  rawPath: string | string[] | undefined
+): { lang: string; slug: string } | null {
   const parts = Array.isArray(rawPath)
     ? rawPath
     : typeof rawPath === 'string'
@@ -47,7 +49,7 @@ function parseParams(rawPath: string | string[] | undefined): { lang: string; sl
       : [];
   if (parts.length !== 2) return null;
   const [lang, slug] = parts;
-  if (!validateClapPath(lang, slug)) return null;
+  if (!lang || !slug || !validateClapPath(lang, slug)) return null;
   return { lang, slug };
 }
 
@@ -75,7 +77,8 @@ export async function onRequestGet(context: EventContext): Promise<Response> {
   }
 
   const totalRaw = await context.env.CLAPS_KV.get(getClapStorageKey(lang, slug));
-  const total = totalRaw !== null ? Math.max(fallbackClaps, parseInt(totalRaw, 10) || 0) : fallbackClaps;
+  const total =
+    totalRaw !== null ? Math.max(fallbackClaps, parseInt(totalRaw, 10) || 0) : fallbackClaps;
 
   const clientIp = context.request.headers.get('CF-Connecting-IP') ?? 'unknown';
   const ipHash = await hashClientIp(clientIp, getDailySalt(lang, slug, context.env.CLAPS_SALT));

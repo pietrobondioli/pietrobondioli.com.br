@@ -1,11 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
-import { ArrowRight, ArrowUpRight, FileText, Github, Linkedin, Mail } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ExternalLink, FileText, Mail } from 'lucide-react';
+import HeroGraphic from '@/components/HeroGraphic';
+import InteractiveTechStack, { type StackEntry } from '@/components/InteractiveTechStack';
+import { GitHubIcon, LinkedInIcon } from '@/components/TechIcons';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import KineticHero from '@/components/KineticHero';
-import { formatDate, LOCALES, STRINGS, translateCategory, type Locale } from '@/lib/i18n';
-import { HERO_KEYWORDS, PROJECTS, SOCIAL_LINKS } from '@/lib/profile';
 import { estimateReadingTime, getArticleUrl, sortArticlesDesc } from '@/lib/articles';
+import { formatDate, LOCALES, type Locale, STRINGS, translateCategory } from '@/lib/i18n';
+import { ARCHIVED_PROJECTS, PROJECTS, SOCIAL_LINKS, TECH_CATALOG } from '@/lib/profile';
 
 export function getStaticPaths() {
   return LOCALES.map((lang) => ({ params: { lang } }));
@@ -13,13 +15,13 @@ export function getStaticPaths() {
 
 const locale = Astro.params.lang as Locale;
 const t = STRINGS[locale];
-const keywords = HERO_KEYWORDS[locale];
 
 const allLangArticles = sortArticlesDesc(
   await getCollection('articles', (entry) => entry.data.lang === locale)
 );
 const latestArticles = allLangArticles.slice(0, 5);
 const featuredProjects = PROJECTS.filter((p) => p.featured);
+const allProjects = [...PROJECTS, ...ARCHIVED_PROJECTS];
 
 const statusLabel: Record<string, string> = {
   privateBeta: t.projects.privateBeta,
@@ -27,81 +29,145 @@ const statusLabel: Record<string, string> = {
   openSource: t.projects.openSource,
   archived: t.projects.archived,
 };
+
+const stackEntries: StackEntry[] = TECH_CATALOG.map((tech) => {
+  const matchedProjects = allProjects
+    .filter((p) => p.techIds.includes(tech.id))
+    .slice(0, 4)
+    .map((p) => ({
+      name: p.name,
+      status: statusLabel[p.status] ?? '',
+      href: p.liveUrl ?? p.repoUrl ?? `/${locale}/projects`,
+      external: Boolean(p.liveUrl || p.repoUrl),
+    }));
+
+  if (matchedProjects.length === 0 && tech.workFallback) {
+    matchedProjects.push({
+      name: tech.workFallback.name,
+      status: tech.workFallback.status,
+      href: `/${locale}/about`,
+      external: false,
+    });
+  }
+
+  const matchedArticles = allLangArticles
+    .filter((art) => {
+      if (tech.articleKeywords.length === 0) return false;
+      const hay = `${art.data.title} ${art.data.slug} ${art.data.excerpt}`.toLowerCase();
+      return tech.articleKeywords.some((kw) => hay.includes(kw));
+    })
+    .slice(0, 3)
+    .map((art) => ({
+      title: art.data.title,
+      href: getArticleUrl(locale, art.data.slug),
+    }));
+
+  return {
+    id: tech.id,
+    label: tech.label,
+    projects: matchedProjects,
+    articles: matchedArticles,
+  };
+});
 ---
 
 <BaseLayout locale={locale} activeNav="home">
-  <!-- Hero -->
-  <section class="flex flex-col gap-6 pb-16 border-b border-[var(--border)]">
-    <p class="font-mono text-xs font-medium tracking-wide text-[var(--accent)]">
-      {t.home.eyebrow}
-    </p>
+  <!-- Calm, understated Hero with custom interactive SVG -->
+  <section class="grid gap-10 pb-16 border-b border-[var(--border)] lg:grid-cols-[minmax(0,1fr)_320px] lg:items-center">
+    <div class="flex flex-col gap-5">
+      <p class="font-mono text-xs font-medium tracking-wide text-[var(--accent)]">
+        {t.home.eyebrow}
+      </p>
 
-    <KineticHero
-      client:load
-      before={t.home.heroBefore}
-      after={t.home.heroAfter}
-      hint={t.home.keywordsHint}
-      keywords={keywords}
-    />
+      <h1 class="font-display text-[clamp(2.4rem,5vw,3.75rem)] font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--ink)]">
+        {t.home.heroTitle}
+      </h1>
 
-    <p class="max-w-[65ch] text-base leading-relaxed text-[var(--muted)] sm:text-[1.0625rem]">
-      {t.home.heroSub}
-    </p>
+      <p class="max-w-[54ch] font-heading text-lg font-medium leading-snug text-[var(--ink-secondary)] sm:text-xl">
+        {t.home.heroLead}
+      </p>
 
-    <!-- Primary CTAs & Direct Links -->
-    <div class="mt-2 flex flex-wrap items-center gap-3">
-      <a
-        href={`/${locale}/projects`}
-        class="inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-5 py-2.5 font-heading text-sm font-semibold text-[#ffffff] dark:text-[#06211b] transition-colors hover:bg-[var(--accent-hover)]"
-      >
-        <span>{t.home.ctaProjects}</span>
-        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-      </a>
-      <a
-        href={`/${locale}/articles`}
-        class="inline-flex items-center gap-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg)] px-5 py-2.5 font-heading text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-      >
-        <span>{t.home.ctaArticles}</span>
-      </a>
+      <p class="max-w-[60ch] text-sm leading-relaxed text-[var(--muted)] sm:text-[0.96875rem]">
+        {t.home.heroSub}
+      </p>
+
+      <!-- Primary CTAs -->
+      <div class="mt-2 flex flex-wrap items-center gap-3">
+        <a
+          href={`/${locale}/projects`}
+          class="inline-flex items-center gap-2 rounded-md bg-[var(--accent)] px-5 py-2.5 font-heading text-sm font-semibold text-[#ffffff] dark:text-[#06211b] transition-colors hover:bg-[var(--accent-hover)]"
+        >
+          <span>{t.home.ctaProjects}</span>
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </a>
+        <a
+          href={`/${locale}/articles`}
+          class="inline-flex items-center gap-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg)] px-5 py-2.5 font-heading text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          <span>{t.home.ctaArticles}</span>
+        </a>
+      </div>
+
+      <!-- Direct Links -->
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 font-mono text-xs text-[var(--muted)]">
+        <a
+          href={`/${locale}/about`}
+          class="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
+        >
+          <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{t.home.directLinks.about}</span>
+        </a>
+        <a
+          href={SOCIAL_LINKS.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
+        >
+          <LinkedInIcon className="h-3.5 w-3.5" />
+          <span>{t.home.directLinks.linkedin}</span>
+        </a>
+        <a
+          href={SOCIAL_LINKS.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
+        >
+          <GitHubIcon className="h-3.5 w-3.5" />
+          <span>{t.home.directLinks.github}</span>
+        </a>
+        <a
+          href={`mailto:${SOCIAL_LINKS.email}`}
+          class="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
+        >
+          <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{SOCIAL_LINKS.email}</span>
+        </a>
+      </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 font-mono text-xs text-[var(--muted)]">
-      <a
-        href={`/${locale}/about`}
-        class="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
-      >
-        <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>{t.home.directLinks.about}</span>
-      </a>
-      <a
-        href={SOCIAL_LINKS.linkedin}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
-      >
-        <Linkedin className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>{t.home.directLinks.linkedin}</span>
-      </a>
-      <a
-        href={SOCIAL_LINKS.github}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
-      >
-        <Github className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>{t.home.directLinks.github}</span>
-      </a>
-      <a
-        href={`mailto:${SOCIAL_LINKS.email}`}
-        class="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent)]"
-      >
-        <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>{SOCIAL_LINKS.email}</span>
-      </a>
+    <div class="hidden lg:flex lg:justify-end">
+      <HeroGraphic client:load />
     </div>
   </section>
 
-  <!-- Featured Projects -->
+  <!-- Interactive Tech Stack -->
+  <section class="py-16 border-b border-[var(--border)]" aria-labelledby="stack-heading">
+    <h2 id="stack-heading" class="font-heading text-2xl font-bold tracking-tight text-[var(--ink)]">
+      {t.home.stackHeading}
+    </h2>
+    <div class="mt-6">
+      <InteractiveTechStack
+        client:visible
+        entries={stackEntries}
+        projectsLabel={t.home.stackProjectsLabel}
+        articlesLabel={t.home.stackArticlesLabel}
+        emptyLabel={t.home.stackEmptyLabel}
+        hint={t.home.stackHint}
+      />
+    </div>
+  </section>
+
+  <!-- Selected Projects -->
   <section class="py-16 border-b border-[var(--border)]" aria-labelledby="featured-projects-heading">
     <div class="flex items-baseline justify-between gap-4">
       <h2 id="featured-projects-heading" class="font-heading text-2xl font-bold tracking-tight text-[var(--ink)]">
@@ -144,17 +210,31 @@ const statusLabel: Record<string, string> = {
               </div>
             </div>
 
-            {project.repoUrl && (
-              <a
-                href={project.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-[var(--muted)] transition-colors hover:text-[var(--accent)] sm:mt-1"
-              >
-                <span>GitHub</span>
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-            )}
+            <div class="flex shrink-0 items-center gap-3 sm:mt-1">
+              {project.liveUrl && (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 font-mono text-xs text-[var(--accent)] transition-colors hover:underline"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{new URL(project.liveUrl).hostname}</span>
+                </a>
+              )}
+              {project.repoUrl && (
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 font-mono text-xs text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
+                >
+                  <GitHubIcon className="h-3.5 w-3.5" />
+                  <span>GitHub</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              )}
+            </div>
           </div>
         </li>
       ))}
@@ -186,7 +266,10 @@ const statusLabel: Record<string, string> = {
               class="group flex flex-col gap-1.5 py-5 transition-transform duration-200 hover:translate-x-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
             >
               <div class="min-w-0 flex-1">
-                <h3 class="font-heading text-base font-semibold tracking-tight text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
+                <h3
+                  transition:name={`article-title-${article.data.slug}`}
+                  class="font-heading text-base font-semibold tracking-tight text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]"
+                >
                   {article.data.title}
                 </h3>
                 <p class="mt-1 line-clamp-1 max-w-[65ch] text-sm text-[var(--muted)]">

@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, Search, X } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { useMemo, useState } from 'react';
 
 export interface ArticleCardItem {
   slug: string;
@@ -56,7 +56,10 @@ export default function ArticlesBrowser({
     <div className="flex flex-col gap-8">
       {/* Filter bar */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by category">
+        <fieldset
+          className="flex flex-wrap items-center gap-1.5 border-0 p-0 m-0"
+          aria-label="Filter by category"
+        >
           <button
             type="button"
             onClick={() => setSelectedCategory('__all__')}
@@ -91,7 +94,7 @@ export default function ArticlesBrowser({
               </button>
             );
           })}
-        </div>
+        </fieldset>
 
         <label className="relative block w-full sm:w-72">
           <Search
@@ -163,7 +166,10 @@ export default function ArticlesBrowser({
                     <span>{item.readingTimeLabel}</span>
                   </div>
 
-                  <h2 className="font-heading text-lg font-bold tracking-tight text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
+                  <h2
+                    style={{ viewTransitionName: `article-title-${item.slug}` }}
+                    className="font-heading text-lg font-bold tracking-tight text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]"
+                  >
                     {item.title}
                   </h2>
 

@@ -1,25 +1,33 @@
 ---
+import { getCollection } from 'astro:content';
 import { ClientRouter } from 'astro:transitions';
-import { Github, Linkedin, Mail, Menu, Moon, Sun, X } from 'lucide-react';
+import { BookOpen, FolderGit2, Home, Mail, Menu, Moon, Search, Sun, User, X } from 'lucide-react';
+import AchievementsWidget from '@/components/AchievementsWidget';
+import CommandPalette, { type PaletteArticle } from '@/components/CommandPalette';
+import { GitHubIcon, LinkedInIcon } from '@/components/TechIcons';
+import { getArticleUrl, sortArticlesDesc } from '@/lib/articles';
 import {
   HTML_LANG,
   LOCALE_LABELS,
   LOCALE_NAMES,
   LOCALES,
-  STRINGS,
   type Locale,
+  STRINGS,
+  translateCategory,
 } from '@/lib/i18n';
 import { SOCIAL_LINKS } from '@/lib/profile';
 import '@/styles/global.css';
 
 interface Props {
   locale: Locale;
-  title?: string;
-  description?: string;
+  title?: string | undefined;
+  description?: string | undefined;
   activeNav: 'home' | 'projects' | 'about' | 'articles';
   /** Optional explicit localized URLs (used on article pages for translationKey linking) */
-  translationUrls?: Partial<Record<Locale, string>>;
-  ogImage?: string;
+  translationUrls?: Partial<Record<Locale, string>> | undefined;
+  ogImage?: string | undefined;
+  showReadingProgress?: boolean | undefined;
+  isArticlePage?: boolean | undefined;
 }
 
 const {
@@ -29,11 +37,23 @@ const {
   activeNav,
   translationUrls,
   ogImage,
+  showReadingProgress = false,
+  isArticlePage = false,
 } = Astro.props;
 
 const t = STRINGS[locale];
 const pageTitle = title ? `${title} · Pietro Bondioli` : t.siteTitle;
 const pageDescription = description ?? t.siteDescription;
+
+const localeArticles = sortArticlesDesc(
+  await getCollection('articles', (entry) => entry.data.lang === locale)
+);
+const paletteArticles: PaletteArticle[] = localeArticles.map((entry) => ({
+  title: entry.data.title,
+  excerpt: entry.data.excerpt,
+  category: translateCategory(entry.data.category, locale),
+  url: getArticleUrl(locale, entry.data.slug),
+}));
 
 const navItems: Array<{
   key: 'home' | 'projects' | 'about' | 'articles';
@@ -47,8 +67,7 @@ const navItems: Array<{
   { key: 'articles', num: '04', label: t.nav.articles, href: `/${locale}/articles` },
 ];
 
-const routeSuffix =
-  activeNav === 'home' ? '/' : `/${activeNav}`;
+const routeSuffix = activeNav === 'home' ? '/' : `/${activeNav}`;
 
 function localeHref(target: Locale): string | null {
   if (translationUrls) {
@@ -56,6 +75,12 @@ function localeHref(target: Locale): string | null {
   }
   return `/${target}${routeSuffix}`;
 }
+
+const paletteLangUrls: Record<Locale, string> = {
+  en: localeHref('en') ?? '/en/',
+  pt: localeHref('pt') ?? '/pt/',
+  es: localeHref('es') ?? '/es/',
+};
 ---
 
 <!doctype html>
@@ -96,6 +121,12 @@ function localeHref(target: Locale): string | null {
   </head>
 
   <body class="min-h-screen antialiased">
+    {showReadingProgress && (
+      <div class="reading-progress-track" aria-hidden="true">
+        <div class="reading-progress-bar" />
+      </div>
+    )}
+
     <a
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-[var(--color-spine)] focus:px-3 focus:py-2 focus:text-sm focus:text-[var(--color-spine-text)]"
@@ -109,7 +140,7 @@ function localeHref(target: Locale): string | null {
         aria-label="Primary navigation"
         class="hidden md:sticky md:top-0 md:flex md:h-screen md:w-[260px] lg:w-[276px] md:shrink-0 md:flex-col md:justify-between border-r border-[var(--color-spine-border)] bg-[var(--color-spine)] text-[var(--color-spine-text)] px-7 py-8"
       >
-        <div class="flex flex-col gap-10">
+        <div class="flex flex-col gap-9">
           <!-- Brand -->
           <a href={`/${locale}/`} class="group block focus-visible:outline-[var(--color-spine-accent)]">
             <div class="flex items-center gap-2.5">
@@ -129,7 +160,22 @@ function localeHref(target: Locale): string | null {
             </p>
           </a>
 
-          <!-- Numbered Nav -->
+          <!-- Quick search trigger -->
+          <button
+            type="button"
+            data-open-palette
+            class="flex w-full cursor-pointer items-center justify-between rounded-md border border-[var(--color-spine-border)] bg-[var(--color-spine-elevated)]/65 px-3 py-2 text-xs text-[var(--color-spine-muted)] transition-colors hover:border-[var(--color-spine-accent)] hover:text-[var(--color-spine-text)] focus-visible:outline-[var(--color-spine-accent)]"
+          >
+            <span class="inline-flex items-center gap-2">
+              <Search className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t.nav.search}</span>
+            </span>
+            <kbd class="rounded border border-[var(--color-spine-border)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--color-spine-muted)]">
+              ⌘K
+            </kbd>
+          </button>
+
+          <!-- Numbered Nav with icons -->
           <nav class="flex flex-col gap-1.5" aria-label="Main sections">
             {navItems.map((item) => {
               const isActive = item.key === activeNav;
@@ -138,7 +184,7 @@ function localeHref(target: Locale): string | null {
                   href={item.href}
                   aria-current={isActive ? 'page' : undefined}
                   class:list={[
-                    'group relative flex items-center gap-3.5 rounded-md px-3 py-2.5 transition-colors duration-150 focus-visible:outline-[var(--color-spine-accent)]',
+                    'group relative flex items-center gap-3 rounded-md px-3 py-2.5 transition-colors duration-150 focus-visible:outline-[var(--color-spine-accent)]',
                     isActive
                       ? 'bg-[var(--color-spine-elevated)] text-[var(--color-spine-text)]'
                       : 'text-[var(--color-spine-muted)] hover:bg-[var(--color-spine-elevated)]/60 hover:text-[var(--color-spine-text)]',
@@ -163,6 +209,10 @@ function localeHref(target: Locale): string | null {
                   >
                     {item.num}
                   </span>
+                  {item.key === 'home' && <Home className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />}
+                  {item.key === 'projects' && <FolderGit2 className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />}
+                  {item.key === 'about' && <User className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />}
+                  {item.key === 'articles' && <BookOpen className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />}
                   <span class="font-heading text-sm font-medium tracking-tight">
                     {item.label}
                   </span>
@@ -220,36 +270,37 @@ function localeHref(target: Locale): string | null {
             </button>
           </div>
 
-          <!-- Direct Social -->
-          <div class="flex items-center gap-3 text-[var(--color-spine-muted)]">
-            <a
-              href={SOCIAL_LINKS.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub"
-              class="transition-colors hover:text-[var(--color-spine-highlight)] focus-visible:outline-[var(--color-spine-accent)]"
-            >
-              <Github className="h-4 w-4" />
-            </a>
-            <a
-              href={SOCIAL_LINKS.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn"
-              class="transition-colors hover:text-[var(--color-spine-highlight)] focus-visible:outline-[var(--color-spine-accent)]"
-            >
-              <Linkedin className="h-4 w-4" />
-            </a>
-            <a
-              href={`mailto:${SOCIAL_LINKS.email}`}
-              aria-label="Email"
-              class="transition-colors hover:text-[var(--color-spine-highlight)] focus-visible:outline-[var(--color-spine-accent)]"
-            >
-              <Mail className="h-4 w-4" />
-            </a>
-            <span class="ml-auto font-mono text-[11px] text-[var(--color-spine-muted)]/75">
-              v2
-            </span>
+          <!-- Direct Social & subtle micro-achievement counter -->
+          <div class="flex items-center justify-between gap-2 text-[var(--color-spine-muted)]">
+            <div class="flex items-center gap-3">
+              <a
+                href={SOCIAL_LINKS.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+                class="transition-colors hover:text-[var(--color-spine-highlight)] focus-visible:outline-[var(--color-spine-accent)]"
+              >
+                <GitHubIcon className="h-4 w-4" />
+              </a>
+              <a
+                href={SOCIAL_LINKS.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                class="transition-colors hover:text-[var(--color-spine-highlight)] focus-visible:outline-[var(--color-spine-accent)]"
+              >
+                <LinkedInIcon className="h-4 w-4" />
+              </a>
+              <a
+                href={`mailto:${SOCIAL_LINKS.email}`}
+                aria-label="Email"
+                class="transition-colors hover:text-[var(--color-spine-highlight)] focus-visible:outline-[var(--color-spine-accent)]"
+              >
+                <Mail className="h-4 w-4" />
+              </a>
+            </div>
+
+            <AchievementsWidget client:load locale={locale} isArticlePage={isArticlePage} />
           </div>
         </div>
       </aside>
@@ -268,6 +319,14 @@ function localeHref(target: Locale): string | null {
           </a>
 
           <div class="flex items-center gap-2">
+            <button
+              type="button"
+              data-open-palette
+              aria-label={t.nav.search}
+              class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--color-spine-border)] bg-[var(--color-spine-elevated)]/70 text-[var(--color-spine-text)] cursor-pointer"
+            >
+              <Search className="h-4 w-4" />
+            </button>
             <button
               type="button"
               data-theme-toggle
@@ -312,6 +371,10 @@ function localeHref(target: Locale): string | null {
                   <span class:list={['font-mono text-xs tabular-nums', isActive ? 'text-[var(--color-spine-accent)]' : 'text-[var(--color-spine-muted)]']}>
                     {item.num}
                   </span>
+                  {item.key === 'home' && <Home className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />}
+                  {item.key === 'projects' && <FolderGit2 className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />}
+                  {item.key === 'about' && <User className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />}
+                  {item.key === 'articles' && <BookOpen className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />}
                   <span class="font-heading font-medium">{item.label}</span>
                 </a>
               );
@@ -349,10 +412,10 @@ function localeHref(target: Locale): string | null {
 
             <div class="flex items-center gap-3 text-[var(--color-spine-muted)]">
               <a href={SOCIAL_LINKS.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-                <Github className="h-4 w-4" />
+                <GitHubIcon className="h-4 w-4" />
               </a>
               <a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-                <Linkedin className="h-4 w-4" />
+                <LinkedInIcon className="h-4 w-4" />
               </a>
               <a href={`mailto:${SOCIAL_LINKS.email}`} aria-label="Email">
                 <Mail className="h-4 w-4" />
@@ -384,8 +447,33 @@ function localeHref(target: Locale): string | null {
       </div>
     </div>
 
-    <!-- Interactive theme toggle & mobile menu wiring (safe with Astro ClientRouter) -->
+    <CommandPalette
+      client:load
+      locale={locale}
+      email={SOCIAL_LINKS.email}
+      articles={paletteArticles}
+      langUrls={paletteLangUrls}
+      labels={{
+        placeholder: t.palette.placeholder,
+        empty: t.palette.empty,
+        pages: t.palette.pages,
+        articles: t.palette.articles,
+        actions: t.palette.actions,
+        home: t.nav.home,
+        projects: t.nav.projects,
+        about: t.nav.about,
+        articlesPage: t.nav.articles,
+        toggleTheme: t.palette.toggleTheme,
+        copyEmail: t.palette.copyEmail,
+        copiedEmail: t.palette.copiedEmail,
+        switchLang: t.palette.switchLang,
+      }}
+    />
+
+    <!-- Interactive theme toggle, palette trigger & mobile menu wiring (safe with Astro ClientRouter) -->
     <script>
+      import { unlockAchievement } from '@/lib/achievements';
+
       function bindShellControls() {
         document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -396,7 +484,14 @@ function localeHref(target: Locale): string | null {
             try {
               localStorage.setItem('theme', next);
             } catch {}
+            unlockAchievement('night-owl');
             window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: next } }));
+          });
+        });
+
+        document.querySelectorAll('[data-open-palette]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            window.dispatchEvent(new CustomEvent('pb:open-palette'));
           });
         });
 

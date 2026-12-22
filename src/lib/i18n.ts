@@ -52,11 +52,23 @@ export interface SiteStrings {
     projects: string;
     about: string;
     articles: string;
+    search: string;
   };
   theme: {
     light: string;
     dark: string;
     toggle: string;
+  };
+  palette: {
+    placeholder: string;
+    empty: string;
+    pages: string;
+    articles: string;
+    actions: string;
+    toggleTheme: string;
+    copyEmail: string;
+    copiedEmail: string;
+    switchLang: string;
   };
   footer: {
     tagline: string;
@@ -65,8 +77,8 @@ export interface SiteStrings {
   };
   home: {
     eyebrow: string;
-    heroBefore: string;
-    heroAfter: string;
+    heroTitle: string;
+    heroLead: string;
     heroSub: string;
     ctaProjects: string;
     ctaArticles: string;
@@ -76,7 +88,11 @@ export interface SiteStrings {
       email: string;
       about: string;
     };
-    keywordsHint: string;
+    stackHeading: string;
+    stackHint: string;
+    stackProjectsLabel: string;
+    stackArticlesLabel: string;
+    stackEmptyLabel: string;
     featuredHeading: string;
     viewAllProjects: string;
     latestHeading: string;
@@ -88,6 +104,7 @@ export interface SiteStrings {
     archiveHeading: string;
     archiveSubtitle: string;
     visitRepo: string;
+    visitSite: string;
     privateBeta: string;
     wip: string;
     openSource: string;
@@ -130,19 +147,31 @@ export const STRINGS: Record<Locale, SiteStrings> = {
   en: {
     siteTitle: 'Pietro Bondioli — Senior Software Engineer',
     siteDescription:
-      'Distributed systems, full-stack craft, and AI-native platforms. Projects, engineering timeline, and technical articles by Pietro Bondioli.',
+      'Reliable backend and distributed systems, full-stack web products, and practical AI software. Projects, timeline, and technical articles by Pietro Bondioli.',
     role: 'Senior Software Engineer',
-    location: 'Brazil · Remote (US Time Zones)',
+    location: 'Brazil · Remote',
     nav: {
       home: 'Home',
       projects: 'Projects',
       about: 'About',
       articles: 'Articles',
+      search: 'Search',
     },
     theme: {
       light: 'Light',
       dark: 'Dark',
       toggle: 'Toggle color theme',
+    },
+    palette: {
+      placeholder: 'Search articles, jump to a page, or run an action…',
+      empty: 'No matches found.',
+      pages: 'Pages',
+      articles: 'Articles',
+      actions: 'Actions',
+      toggleTheme: 'Toggle Light / Dark theme',
+      copyEmail: 'Copy email address',
+      copiedEmail: 'Email copied',
+      switchLang: 'Switch language',
     },
     footer: {
       tagline: 'Built with Astro, React, Motion, and Cloudflare Pages.',
@@ -150,12 +179,13 @@ export const STRINGS: Record<Locale, SiteStrings> = {
       rights: 'Pietro Bondioli',
     },
     home: {
-      eyebrow: 'Senior Software Engineer · Brazil (Remote — US Time Zones)',
-      heroBefore: 'Engineering resilient ',
-      heroAfter: ', full-stack products, and AI-native platforms.',
+      eyebrow: 'Senior Software Engineer · Brazil (Remote)',
+      heroTitle: 'Pietro Bondioli',
+      heroLead:
+        'I build reliable backend and distributed systems, full-stack web products, and practical AI software.',
       heroSub:
-        '6+ years shipping production software across distributed data movement, Go and TypeScript backends, React interfaces, and practical AI tooling. Trilingual in English, Portuguese, and Spanish.',
-      ctaProjects: 'Explore projects',
+        'Six years shipping software in production, working across Go, TypeScript, React, cloud infrastructure, and everyday developer tooling. Trilingual in English, Portuguese, and Spanish.',
+      ctaProjects: 'Browse projects',
       ctaArticles: 'Read articles',
       directLinks: {
         linkedin: 'LinkedIn',
@@ -163,8 +193,12 @@ export const STRINGS: Record<Locale, SiteStrings> = {
         email: 'Email',
         about: 'Timeline & Resume',
       },
-      keywordsHint: 'Hover or click a highlighted term to inspect the architecture.',
-      featuredHeading: 'Featured Projects',
+      stackHeading: 'Stack & Work',
+      stackHint: 'Select a technology to see where it shows up in projects and writing.',
+      stackProjectsLabel: 'Projects',
+      stackArticlesLabel: 'Articles',
+      stackEmptyLabel: 'No tagged entries in this view yet.',
+      featuredHeading: 'Selected Projects',
       viewAllProjects: 'All projects',
       latestHeading: 'Latest Articles',
       viewAllArticles: 'Browse all 19 articles',
@@ -176,6 +210,7 @@ export const STRINGS: Record<Locale, SiteStrings> = {
       archiveHeading: 'Archive',
       archiveSubtitle: 'Older repositories and retired builds kept for reference.',
       visitRepo: 'Source on GitHub',
+      visitSite: 'Visit site',
       privateBeta: 'Private Beta',
       wip: 'Work in Progress',
       openSource: 'Open Source',
@@ -184,20 +219,20 @@ export const STRINGS: Record<Locale, SiteStrings> = {
     about: {
       title: 'About',
       subtitle:
-        'Senior Software Engineer based in Brazil with 6+ years of production experience, 2+ years working remotely in English for a US company, and a bias toward simple, durable architecture.',
+        'Senior Software Engineer based in Brazil with 6+ years of production experience, 2+ years working remotely in English for a US company, and a preference for simple, durable architecture.',
       summaryHeading: 'Snapshot',
       stats: [
         { label: 'Experience', value: '6+ years' },
-        { label: 'US Remote', value: '2+ years' },
+        { label: 'Remote', value: 'Global' },
         { label: 'Languages', value: 'EN · PT · ES' },
-        { label: 'Focus', value: 'Distributed & AI' },
+        { label: 'Focus', value: 'Backend & Full-Stack' },
       ],
       experienceHeading: 'Experience',
       educationHeading: 'Education',
       languagesHeading: 'Languages',
       languages: [
         { name: 'Portuguese', level: 'Native' },
-        { name: 'English', level: 'Fluent (daily US remote)' },
+        { name: 'English', level: 'Fluent (daily remote)' },
         { name: 'Spanish', level: 'Fluent / Professional' },
       ],
       skillsHeading: 'Core Stack',
@@ -228,19 +263,31 @@ export const STRINGS: Record<Locale, SiteStrings> = {
   pt: {
     siteTitle: 'Pietro Bondioli — Engenheiro de Software Sênior',
     siteDescription:
-      'Sistemas distribuídos, engenharia full-stack e plataformas nativas de IA. Projetos, trajetória e artigos técnicos de Pietro Bondioli.',
+      'Sistemas backend e distribuídos confiáveis, produtos web full-stack e software prático com IA. Projetos, trajetória e artigos técnicos de Pietro Bondioli.',
     role: 'Engenheiro de Software Sênior',
-    location: 'Brasil · Remoto (Fusos dos EUA)',
+    location: 'Brasil · Remoto',
     nav: {
       home: 'Início',
       projects: 'Projetos',
       about: 'Sobre',
       articles: 'Artigos',
+      search: 'Buscar',
     },
     theme: {
       light: 'Claro',
       dark: 'Escuro',
       toggle: 'Alternar tema de cores',
+    },
+    palette: {
+      placeholder: 'Busque artigos, navegue entre páginas ou execute ações…',
+      empty: 'Nenhum resultado encontrado.',
+      pages: 'Páginas',
+      articles: 'Artigos',
+      actions: 'Ações',
+      toggleTheme: 'Alternar tema Claro / Escuro',
+      copyEmail: 'Copiar endereço de e-mail',
+      copiedEmail: 'E-mail copiado',
+      switchLang: 'Trocar idioma',
     },
     footer: {
       tagline: 'Feito com Astro, React, Motion e Cloudflare Pages.',
@@ -248,11 +295,12 @@ export const STRINGS: Record<Locale, SiteStrings> = {
       rights: 'Pietro Bondioli',
     },
     home: {
-      eyebrow: 'Engenheiro de Software Sênior · Brasil (Remoto — Fusos dos EUA)',
-      heroBefore: 'Construindo sistemas de ',
-      heroAfter: ', produtos full-stack e plataformas nativas de IA.',
+      eyebrow: 'Engenheiro de Software Sênior · Brasil (Remoto)',
+      heroTitle: 'Pietro Bondioli',
+      heroLead:
+        'Construo sistemas backend e distribuídos confiáveis, produtos web full-stack e software prático com IA.',
       heroSub:
-        'Mais de 6 anos entregando software em produção: movimentação distribuída de dados, backends em Go e TypeScript, interfaces React e ferramentas práticas de IA. Trilíngue em inglês, português e espanhol.',
+        'Seis anos entregando software em produção com Go, TypeScript, React, infraestrutura em nuvem e ferramentas de engenharia. Trilíngue em inglês, português e espanhol.',
       ctaProjects: 'Ver projetos',
       ctaArticles: 'Ler artigos',
       directLinks: {
@@ -261,8 +309,12 @@ export const STRINGS: Record<Locale, SiteStrings> = {
         email: 'E-mail',
         about: 'Trajetória & Currículo',
       },
-      keywordsHint: 'Passe o mouse ou clique em um termo destacado para ver a arquitetura.',
-      featuredHeading: 'Projetos em Destaque',
+      stackHeading: 'Stack & Trabalho',
+      stackHint: 'Selecione uma tecnologia para ver onde ela aparece nos projetos e artigos.',
+      stackProjectsLabel: 'Projetos',
+      stackArticlesLabel: 'Artigos',
+      stackEmptyLabel: 'Nenhum item marcado nesta visão ainda.',
+      featuredHeading: 'Projetos Selecionados',
       viewAllProjects: 'Todos os projetos',
       latestHeading: 'Artigos Recentes',
       viewAllArticles: 'Ver todos os 19 artigos',
@@ -274,6 +326,7 @@ export const STRINGS: Record<Locale, SiteStrings> = {
       archiveHeading: 'Arquivo',
       archiveSubtitle: 'Repositórios antigos e versões aposentadas mantidos como referência.',
       visitRepo: 'Código no GitHub',
+      visitSite: 'Visitar site',
       privateBeta: 'Beta Privado',
       wip: 'Em Desenvolvimento',
       openSource: 'Open Source',
@@ -282,20 +335,20 @@ export const STRINGS: Record<Locale, SiteStrings> = {
     about: {
       title: 'Sobre',
       subtitle:
-        'Engenheiro de Software Sênior no Brasil com 6+ anos de experiência em produção, 2+ anos atuando remotamente em inglês para uma empresa dos EUA e foco em arquitetura simples e durável.',
+        'Engenheiro de Software Sênior no Brasil com 6+ anos de experiência em produção, 2+ anos atuando remotamente em inglês para uma empresa dos EUA e preferência por arquitetura simples e durável.',
       summaryHeading: 'Resumo',
       stats: [
         { label: 'Experiência', value: '6+ anos' },
-        { label: 'Remoto EUA', value: '2+ anos' },
+        { label: 'Remoto', value: 'Global' },
         { label: 'Idiomas', value: 'EN · PT · ES' },
-        { label: 'Foco', value: 'Distribuídos & IA' },
+        { label: 'Foco', value: 'Backend & Full-Stack' },
       ],
       experienceHeading: 'Experiência',
       educationHeading: 'Formação',
       languagesHeading: 'Idiomas',
       languages: [
         { name: 'Português', level: 'Nativo' },
-        { name: 'Inglês', level: 'Fluente (remoto diário com os EUA)' },
+        { name: 'Inglês', level: 'Fluente (remoto diário)' },
         { name: 'Espanhol', level: 'Fluente / Profissional' },
       ],
       skillsHeading: 'Stack Principal',
@@ -326,19 +379,31 @@ export const STRINGS: Record<Locale, SiteStrings> = {
   es: {
     siteTitle: 'Pietro Bondioli — Ingeniero de Software Sénior',
     siteDescription:
-      'Sistemas distribuidos, ingeniería full-stack y plataformas nativas de IA. Proyectos, trayectoria y artículos técnicos de Pietro Bondioli.',
+      'Sistemas backend y distribuidos confiables, productos web full-stack y software práctico con IA. Proyectos, trayectoria y artículos técnicos de Pietro Bondioli.',
     role: 'Ingeniero de Software Sénior',
-    location: 'Brasil · Remoto (Husos horarios de EE. UU.)',
+    location: 'Brasil · Remoto',
     nav: {
       home: 'Inicio',
       projects: 'Proyectos',
       about: 'Sobre mí',
       articles: 'Artículos',
+      search: 'Buscar',
     },
     theme: {
       light: 'Claro',
       dark: 'Oscuro',
       toggle: 'Cambiar tema de color',
+    },
+    palette: {
+      placeholder: 'Busca artículos, ve a una página o ejecuta una acción…',
+      empty: 'Sin resultados.',
+      pages: 'Páginas',
+      articles: 'Artículos',
+      actions: 'Acciones',
+      toggleTheme: 'Cambiar tema Claro / Oscuro',
+      copyEmail: 'Copiar correo electrónico',
+      copiedEmail: 'Correo copiado',
+      switchLang: 'Cambiar idioma',
     },
     footer: {
       tagline: 'Construido con Astro, React, Motion y Cloudflare Pages.',
@@ -346,11 +411,12 @@ export const STRINGS: Record<Locale, SiteStrings> = {
       rights: 'Pietro Bondioli',
     },
     home: {
-      eyebrow: 'Ingeniero de Software Sénior · Brasil (Remoto — Husos de EE. UU.)',
-      heroBefore: 'Diseñando sistemas de ',
-      heroAfter: ', productos full-stack y plataformas nativas de IA.',
+      eyebrow: 'Ingeniero de Software Sénior · Brasil (Remoto)',
+      heroTitle: 'Pietro Bondioli',
+      heroLead:
+        'Construyo sistemas backend y distribuidos confiables, productos web full-stack y software práctico con IA.',
       heroSub:
-        'Más de 6 años enviando software a producción: movimiento distribuido de datos, backends en Go y TypeScript, interfaces React y herramientas prácticas de IA. Trilingüe en inglés, portugués y español.',
+        'Seis años enviando software a producción con Go, TypeScript, React, infraestructura en la nube y herramientas de ingeniería. Trilingüe en inglés, portugués y español.',
       ctaProjects: 'Ver proyectos',
       ctaArticles: 'Leer artículos',
       directLinks: {
@@ -359,8 +425,12 @@ export const STRINGS: Record<Locale, SiteStrings> = {
         email: 'Correo',
         about: 'Trayectoria & CV',
       },
-      keywordsHint: 'Pasa el cursor o haz clic en un término resaltado para ver la arquitectura.',
-      featuredHeading: 'Proyectos Destacados',
+      stackHeading: 'Stack & Trabajo',
+      stackHint: 'Selecciona una tecnología para ver dónde aparece en proyectos y artículos.',
+      stackProjectsLabel: 'Proyectos',
+      stackArticlesLabel: 'Artículos',
+      stackEmptyLabel: 'Sin entradas etiquetadas en esta vista todavía.',
+      featuredHeading: 'Proyectos Seleccionados',
       viewAllProjects: 'Todos los proyectos',
       latestHeading: 'Últimos Artículos',
       viewAllArticles: 'Ver todos los artículos',
@@ -372,6 +442,7 @@ export const STRINGS: Record<Locale, SiteStrings> = {
       archiveHeading: 'Archivo',
       archiveSubtitle: 'Repositorios anteriores y versiones retiradas conservados como referencia.',
       visitRepo: 'Código en GitHub',
+      visitSite: 'Visitar sitio',
       privateBeta: 'Beta Privada',
       wip: 'En Desarrollo',
       openSource: 'Open Source',
@@ -380,20 +451,20 @@ export const STRINGS: Record<Locale, SiteStrings> = {
     about: {
       title: 'Sobre mí',
       subtitle:
-        'Ingeniero de Software Sénior en Brasil con 6+ años de experiencia en producción, 2+ años trabajando de forma remota en inglés para una empresa de EE. UU. y enfoque en arquitectura simple y duradera.',
+        'Ingeniero de Software Sénior en Brasil con 6+ años de experiencia en producción, 2+ años trabajando de forma remota en inglés para una empresa de EE. UU. y preferencia por arquitectura simple y duradera.',
       summaryHeading: 'Resumen',
       stats: [
         { label: 'Experiencia', value: '6+ años' },
-        { label: 'Remoto EE. UU.', value: '2+ años' },
+        { label: 'Remoto', value: 'Global' },
         { label: 'Idiomas', value: 'EN · PT · ES' },
-        { label: 'Enfoque', value: 'Distribuidos & IA' },
+        { label: 'Enfoque', value: 'Backend & Full-Stack' },
       ],
       experienceHeading: 'Experiencia',
       educationHeading: 'Educación',
       languagesHeading: 'Idiomas',
       languages: [
         { name: 'Portugués', level: 'Nativo' },
-        { name: 'Inglés', level: 'Fluido (remoto diario con EE. UU.)' },
+        { name: 'Inglés', level: 'Fluido (remoto diario)' },
         { name: 'Español', level: 'Fluido / Profesional' },
       ],
       skillsHeading: 'Stack Principal',

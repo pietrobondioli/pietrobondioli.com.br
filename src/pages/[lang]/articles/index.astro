@@ -1,9 +1,14 @@
 ---
 import { getCollection } from 'astro:content';
-import BaseLayout from '@/layouts/BaseLayout.astro';
 import ArticlesBrowser, { type ArticleCardItem } from '@/components/ArticlesBrowser';
-import { formatDate, LOCALES, STRINGS, translateCategory, type Locale } from '@/lib/i18n';
-import { estimateReadingTime, getArticleUrl, getCategories, sortArticlesDesc } from '@/lib/articles';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  estimateReadingTime,
+  getArticleUrl,
+  getCategories,
+  sortArticlesDesc,
+} from '@/lib/articles';
+import { formatDate, LOCALES, type Locale, STRINGS, translateCategory } from '@/lib/i18n';
 
 export function getStaticPaths() {
   return LOCALES.map((lang) => ({ params: { lang } }));

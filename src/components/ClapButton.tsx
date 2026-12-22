@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { HeartHandshake, Sparkles } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { unlockAchievement } from '@/lib/achievements';
 import { MAX_CLAPS_PER_REQUEST, MAX_CLAPS_PER_USER_PER_ARTICLE } from '@/lib/claps';
 
 interface Props {
@@ -115,6 +116,9 @@ export default function ClapButton({
     setTotalClaps((prev) => prev + 1);
     setUserClaps((prev) => {
       const next = prev + 1;
+      if (next >= 5) {
+        unlockAchievement('appreciator');
+      }
       if (next >= MAX_CLAPS_PER_USER_PER_ARTICLE) {
         setStatusMessage(limitReachedText);
       }
@@ -200,8 +204,8 @@ export default function ClapButton({
             onClick={handleClap}
             disabled={atLimit}
             aria-label={atLimit ? limitReachedText : label}
-            whileHover={shouldReduceMotion || atLimit ? undefined : { scale: 1.04 }}
-            whileTap={shouldReduceMotion || atLimit ? undefined : { scale: 0.92 }}
+            whileHover={shouldReduceMotion || atLimit ? { scale: 1 } : { scale: 1.04 }}
+            whileTap={shouldReduceMotion || atLimit ? { scale: 1 } : { scale: 0.92 }}
             transition={{ type: 'spring', stiffness: 520, damping: 24 }}
             className={`relative inline-flex h-12 items-center gap-2.5 rounded-full border px-5 font-heading text-sm font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-65 ${
               isPressed || userClaps > 0

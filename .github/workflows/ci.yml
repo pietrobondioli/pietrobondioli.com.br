@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  verify:
+  standards:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -20,13 +20,74 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --no-audit --prefer-offline
 
-      - name: Typecheck (astro check)
+      - name: Lint and typecheck
         run: npm run check
 
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --prefer-offline
+
       - name: Unit tests (Vitest)
-        run: npm test
+        run: npm run test:unit
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --prefer-offline
 
       - name: Build static site
         run: npm run build
+
+      - name: Audit dist/ pages and images
+        run: node scripts/audit-dist.mjs
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan secrets with gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --prefer-offline
+
+      # Note: astro@5.x has transitive advisories fixed only in astro@7 (breaking major).
+      # Keep this step visible in CI logs while tracking the Astro major upgrade separately.
+      - name: Audit production dependencies
+        continue-on-error: true
+        run: npm audit --omit=dev

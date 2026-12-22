@@ -1,12 +1,22 @@
 import type { Locale } from './i18n';
 
-export interface KeywordPreview {
-  id: string;
-  label: string;
-  tag: string;
-  summary: string;
-  stack: string[];
-}
+export type TechId =
+  | 'go'
+  | 'typescript'
+  | 'csharp'
+  | 'java'
+  | 'react'
+  | 'astro'
+  | 'postgresql'
+  | 'redis'
+  | 'sqlite'
+  | 'docker'
+  | 'kubernetes'
+  | 'aws'
+  | 'oci'
+  | 'terraform'
+  | 'github-actions'
+  | 'ai-mcp';
 
 export interface ProjectItem {
   id: string;
@@ -15,7 +25,9 @@ export interface ProjectItem {
   tagline: Record<Locale, string>;
   description: Record<Locale, string>;
   stack: string[];
+  techIds: TechId[];
   repoUrl?: string;
+  liveUrl?: string;
   featured: boolean;
   year: string;
 }
@@ -38,93 +50,20 @@ export interface EducationItem {
   period: string;
 }
 
+export interface TechCatalogItem {
+  id: TechId;
+  label: string;
+  articleKeywords: string[];
+  workFallback?: { name: string; status: string };
+}
+
 export const SOCIAL_LINKS = {
   email: 'dev@pietrobondioli.com.br',
   linkedin: 'https://linkedin.com/in/pietrobondioli',
   github: 'https://github.com/pietrobondioli',
+  repo: 'https://github.com/pietrobondioli/pietrobondioli.com.br',
   site: 'https://pietrobondioli.com.br',
 } as const;
-
-export const HERO_KEYWORDS: Record<Locale, KeywordPreview[]> = {
-  en: [
-    {
-      id: 'cdc',
-      label: 'CDC',
-      tag: 'Distributed Data',
-      summary:
-        'Multi-provider Change Data Capture engine spanning 14+ sources and targets, paired with an event-sourced progress API built on Go, PostgreSQL, Redis, and SSE.',
-      stack: ['Go', 'PostgreSQL', 'Redis', 'SSE', '14+ connectors'],
-    },
-    {
-      id: 'edge-relays',
-      label: 'Edge Relays',
-      tag: 'Connectivity',
-      summary:
-        'Outbound-HTTPS relay architecture that bridges restricted customer networks to cloud control planes without inbound firewall holes or fragile VPN tunnels.',
-      stack: ['Outbound HTTPS', 'TLS', 'Go', 'AWS EKS', 'Terraform'],
-    },
-    {
-      id: 'quati',
-      label: 'Quati',
-      tag: 'AI-Native Platform',
-      summary:
-        'Personal knowledge and productivity platform combining per-user SQLite WAL + sqlite-vec storage, LangChain/LangGraph multi-provider chat, and a 24-tool OAuth 2.1/PKCE MCP server.',
-      stack: ['Go', 'SQLite + vec', 'React 19', 'MCP / OAuth 2.1', 'Wails v3'],
-    },
-  ],
-  pt: [
-    {
-      id: 'cdc',
-      label: 'CDC',
-      tag: 'Dados Distribuídos',
-      summary:
-        'Motor de Change Data Capture multi-provedor com 14+ origens e destinos, integrado a uma API de progresso event-sourced em Go, PostgreSQL, Redis e SSE.',
-      stack: ['Go', 'PostgreSQL', 'Redis', 'SSE', '14+ conectores'],
-    },
-    {
-      id: 'edge-relays',
-      label: 'Edge Relays',
-      tag: 'Conectividade',
-      summary:
-        'Arquitetura de relay HTTPS de saída que conecta redes corporativas restritas ao plano de controle na nuvem sem abrir portas de entrada nem depender de VPNs frágeis.',
-      stack: ['HTTPS de saída', 'TLS', 'Go', 'AWS EKS', 'Terraform'],
-    },
-    {
-      id: 'quati',
-      label: 'Quati',
-      tag: 'Plataforma Nativa de IA',
-      summary:
-        'Plataforma pessoal de conhecimento e produtividade com SQLite WAL + sqlite-vec por usuário, chat multi-provedor em LangChain/LangGraph e servidor MCP de 24 ferramentas com OAuth 2.1/PKCE.',
-      stack: ['Go', 'SQLite + vec', 'React 19', 'MCP / OAuth 2.1', 'Wails v3'],
-    },
-  ],
-  es: [
-    {
-      id: 'cdc',
-      label: 'CDC',
-      tag: 'Datos Distribuidos',
-      summary:
-        'Motor de Change Data Capture multiproveedor con 14+ orígenes y destinos, junto a una API de progreso event-sourced en Go, PostgreSQL, Redis y SSE.',
-      stack: ['Go', 'PostgreSQL', 'Redis', 'SSE', '14+ conectores'],
-    },
-    {
-      id: 'edge-relays',
-      label: 'Edge Relays',
-      tag: 'Conectividad',
-      summary:
-        'Arquitectura de relay HTTPS saliente que conecta redes restringidas al plano de control en la nube sin abrir puertos entrantes ni depender de VPNs frágiles.',
-      stack: ['HTTPS saliente', 'TLS', 'Go', 'AWS EKS', 'Terraform'],
-    },
-    {
-      id: 'quati',
-      label: 'Quati',
-      tag: 'Plataforma Nativa de IA',
-      summary:
-        'Plataforma personal de conocimiento y productividad con SQLite WAL + sqlite-vec por usuario, chat multiproveedor con LangChain/LangGraph y un servidor MCP de 24 herramientas con OAuth 2.1/PKCE.',
-      stack: ['Go', 'SQLite + vec', 'React 19', 'MCP / OAuth 2.1', 'Wails v3'],
-    },
-  ],
-};
 
 export const PROJECTS: ProjectItem[] = [
   {
@@ -133,6 +72,7 @@ export const PROJECTS: ProjectItem[] = [
     status: 'privateBeta',
     year: '2025 — 2026',
     featured: true,
+    liveUrl: 'https://quati.cc',
     tagline: {
       en: 'AI-native personal knowledge & productivity platform',
       pt: 'Plataforma pessoal nativa de IA para conhecimento e produtividade',
@@ -143,7 +83,18 @@ export const PROJECTS: ProjectItem[] = [
       pt: 'Construída de ponta a ponta com Go, PostgreSQL e bancos SQLite WAL + sqlite-vec isolados por usuário. Roda na web (React 19), mobile (React Native / Expo) e desktop (Wails v3), com chat de IA multi-provedor em LangChain/LangGraph e servidor MCP de 24 ferramentas com OAuth 2.1/PKCE.',
       es: 'Construida de extremo a extremo con Go, PostgreSQL y bases SQLite WAL + sqlite-vec aisladas por usuario. Disponible en web (React 19), móvil (React Native / Expo) y escritorio (Wails v3), con chat de IA multiproveedor en LangChain/LangGraph y un servidor MCP de 24 herramientas con OAuth 2.1/PKCE.',
     },
-    stack: ['Go', 'PostgreSQL', 'SQLite WAL', 'sqlite-vec', 'React 19', 'Expo', 'Wails v3', 'LangGraph', 'MCP'],
+    stack: [
+      'Go',
+      'PostgreSQL',
+      'SQLite WAL',
+      'sqlite-vec',
+      'React 19',
+      'Expo',
+      'Wails v3',
+      'LangGraph',
+      'MCP',
+    ],
+    techIds: ['go', 'postgresql', 'sqlite', 'react', 'typescript', 'ai-mcp', 'github-actions'],
   },
   {
     id: 'tanoshi',
@@ -162,6 +113,7 @@ export const PROJECTS: ProjectItem[] = [
       es: 'Proyecto personal en progreso centrado en la orquestación rápida y clara de flujos de trabajo, combinando ergonomía de teclado con jerarquía visual disciplinada.',
     },
     stack: ['TypeScript', 'React', 'Product Design', 'WIP'],
+    techIds: ['typescript', 'react'],
   },
   {
     id: 'randonamer',
@@ -181,6 +133,7 @@ export const PROJECTS: ProjectItem[] = [
       es: 'Genera slugs memorables y gramaticalmente coherentes en varios idiomas usando un motor propio de gramática formal y autómatas finitos compilado en un único binario Go.',
     },
     stack: ['Go', 'CLI', 'Formal Grammar', 'Automata'],
+    techIds: ['go', 'github-actions'],
   },
   {
     id: 'brasil-interface',
@@ -200,6 +153,7 @@ export const PROJECTS: ProjectItem[] = [
       es: 'Wrapper tipado y CLI unificado para APIs de datos públicos de Brasil (CEP, CNPJ, bancos, DDD y más), con tipos TypeScript claros y manejo predecible de errores.',
     },
     stack: ['TypeScript', 'Node.js', 'CLI', 'Open Data'],
+    techIds: ['typescript', 'github-actions'],
   },
 ];
 
@@ -222,6 +176,7 @@ export const ARCHIVED_PROJECTS: ProjectItem[] = [
       es: 'Bot de automatización e interacción para servidores de Discord escrito en JavaScript/Node.js.',
     },
     stack: ['Node.js', 'Discord.js', 'JavaScript'],
+    techIds: ['typescript'],
   },
   {
     id: 'legacy-nextjs-site',
@@ -239,8 +194,77 @@ export const ARCHIVED_PROJECTS: ProjectItem[] = [
       pt: 'Blog e portfólio original baseado em banco de dados que hospedava os 56 artigos trilíngues migrados integralmente para esta arquitetura estática em Astro 5.',
       es: 'Blog y portafolio original respaldado por base de datos que alojaba los 56 artículos trilingües migrados íntegramente a esta arquitectura estática en Astro 5.',
     },
-    stack: ['Next.js', 'Prisma', 'MySQL/SQLite', 'Tailwind'],
+    stack: ['Next.js', 'Prisma', 'SQLite', 'Tailwind'],
+    techIds: ['react', 'typescript', 'sqlite'],
   },
+];
+
+export const TECH_CATALOG: TechCatalogItem[] = [
+  { id: 'go', label: 'Go', articleKeywords: ['go ', 'golang'] },
+  {
+    id: 'typescript',
+    label: 'TypeScript',
+    articleKeywords: ['zustand', 'react', 'vite', 'debounce', 'vscode'],
+  },
+  {
+    id: 'csharp',
+    label: 'C# / .NET',
+    articleKeywords: ['aspnet', 'asp.net', 'leetcode'],
+    workFallback: { name: 'Take Blip', status: 'APIs' },
+  },
+  {
+    id: 'java',
+    label: 'Java / Spring',
+    articleKeywords: ['spring', 'java'],
+    workFallback: { name: 'Essencial Gestão Pública', status: 'Advisory' },
+  },
+  { id: 'react', label: 'React', articleKeywords: ['react', 'zustand', 'query'] },
+  {
+    id: 'astro',
+    label: 'Astro',
+    articleKeywords: [],
+    workFallback: { name: 'pietrobondioli.com.br v2', status: 'This site' },
+  },
+  {
+    id: 'postgresql',
+    label: 'PostgreSQL',
+    articleKeywords: ['postgres'],
+    workFallback: { name: 'Syniti', status: 'Production' },
+  },
+  {
+    id: 'redis',
+    label: 'Redis',
+    articleKeywords: ['redis'],
+    workFallback: { name: 'Syniti', status: 'Production' },
+  },
+  { id: 'sqlite', label: 'SQLite', articleKeywords: ['sqlite', 'storage'] },
+  { id: 'docker', label: 'Docker', articleKeywords: ['docker', 'nginx'] },
+  {
+    id: 'kubernetes',
+    label: 'Kubernetes',
+    articleKeywords: ['kubernetes', 'eks'],
+    workFallback: { name: 'Syniti', status: 'AWS EKS' },
+  },
+  {
+    id: 'aws',
+    label: 'AWS',
+    articleKeywords: ['aws'],
+    workFallback: { name: 'Syniti', status: 'Production' },
+  },
+  {
+    id: 'oci',
+    label: 'OCI',
+    articleKeywords: ['oci'],
+    workFallback: { name: 'Essencial Gestão Pública', status: 'GitOps' },
+  },
+  {
+    id: 'terraform',
+    label: 'Terraform',
+    articleKeywords: ['terraform'],
+    workFallback: { name: 'Syniti & Essencial', status: 'IaC' },
+  },
+  { id: 'github-actions', label: 'GitHub Actions', articleKeywords: ['vscode', 'snippets'] },
+  { id: 'ai-mcp', label: 'AI / MCP', articleKeywords: ['ai', 'mcp'] },
 ];
 
 export const EXPERIENCE: ExperienceItem[] = [
@@ -270,9 +294,9 @@ export const EXPERIENCE: ExperienceItem[] = [
       },
     ],
     summary: {
-      en: 'Core backend and distributed-systems engineering on enterprise data movement and cloud platform infrastructure in a remote English-speaking US engineering org.',
-      pt: 'Engenharia backend e sistemas distribuídos em infraestrutura de movimentação de dados corporativos e plataforma cloud, atuando remotamente em inglês para um time nos EUA.',
-      es: 'Ingeniería backend y sistemas distribuidos en infraestructura de movimiento de datos empresariales y plataforma cloud, trabajando remotamente en inglés para un equipo en EE. UU.',
+      en: 'Core backend and distributed-systems engineering on enterprise data movement and cloud platform infrastructure in a remote English-speaking engineering organization.',
+      pt: 'Engenharia backend e sistemas distribuídos em infraestrutura de movimentação de dados corporativos e plataforma cloud, atuando remotamente em inglês.',
+      es: 'Ingeniería backend y sistemas distribuidos en infraestructura de movimiento de datos empresariales y plataforma cloud, trabajando remotamente en inglés.',
     },
     highlights: {
       en: [
@@ -393,7 +417,16 @@ export const EXPERIENCE: ExperienceItem[] = [
         'Estableció entrega GitOps con Terraform en OCI + Cloudflare y un plano de control administrativo.',
       ],
     },
-    stack: ['Java 21', 'Spring Boot 3.5', 'Camunda 7.23', 'Spring AI', 'React 18', 'Vite 7', 'OCI', 'Terraform'],
+    stack: [
+      'Java 21',
+      'Spring Boot 3.5',
+      'Camunda 7.23',
+      'Spring AI',
+      'React 18',
+      'Vite 7',
+      'OCI',
+      'Terraform',
+    ],
   },
   {
     company: 'Independent Freelance',
@@ -418,9 +451,15 @@ export const EXPERIENCE: ExperienceItem[] = [
       es: 'Diseño y entrega integral de aplicaciones web a medida para pequeñas y medianas empresas.',
     },
     highlights: {
-      en: ['Built business apps with Node.js, Express, React, and Firebase from scoping through deployment.'],
-      pt: ['Construiu aplicações de negócio com Node.js, Express, React e Firebase do levantamento ao deploy.'],
-      es: ['Construyó aplicaciones de negocio con Node.js, Express, React y Firebase desde el diseño hasta el despliegue.'],
+      en: [
+        'Built business apps with Node.js, Express, React, and Firebase from scoping through deployment.',
+      ],
+      pt: [
+        'Construiu aplicações de negócio com Node.js, Express, React e Firebase do levantamento ao deploy.',
+      ],
+      es: [
+        'Construyó aplicaciones de negocio con Node.js, Express, React y Firebase desde el diseño hasta el despliegue.',
+      ],
     },
     stack: ['Node.js', 'Express', 'React', 'Firebase'],
   },
@@ -438,17 +477,49 @@ export const EDUCATION: EducationItem[] = [
   },
 ];
 
-export const SKILLS_GROUPS: Array<{ label: Record<Locale, string>; items: string[] }> = [
+export const SKILLS_GROUPS: Array<{
+  label: Record<Locale, string>;
+  items: Array<{ id: TechId; name: string }>;
+}> = [
   {
-    label: { en: 'Backend & Distributed', pt: 'Backend & Distribuídos', es: 'Backend y Distribuidos' },
-    items: ['Go', 'TypeScript', 'Node.js', 'Java 21 / Spring Boot', 'C# / .NET', 'PostgreSQL', 'Redis', 'SQLite WAL', 'SSE', 'CDC'],
+    label: {
+      en: 'Backend & Distributed',
+      pt: 'Backend & Distribuídos',
+      es: 'Backend y Distribuidos',
+    },
+    items: [
+      { id: 'go', name: 'Go' },
+      { id: 'typescript', name: 'TypeScript' },
+      { id: 'java', name: 'Java 21 / Spring Boot' },
+      { id: 'csharp', name: 'C# / .NET' },
+      { id: 'postgresql', name: 'PostgreSQL' },
+      { id: 'redis', name: 'Redis' },
+      { id: 'sqlite', name: 'SQLite WAL' },
+    ],
   },
   {
-    label: { en: 'Frontend & Cross-Platform', pt: 'Frontend & Multiplataforma', es: 'Frontend y Multiplataforma' },
-    items: ['React 19', 'Astro 5', 'Tailwind CSS', 'React Native / Expo', 'Wails v3', 'Vite'],
+    label: {
+      en: 'Frontend & Cross-Platform',
+      pt: 'Frontend & Multiplataforma',
+      es: 'Frontend y Multiplataforma',
+    },
+    items: [
+      { id: 'react', name: 'React 19' },
+      { id: 'astro', name: 'Astro 5' },
+      { id: 'typescript', name: 'Vite / Tailwind' },
+      { id: 'react', name: 'Expo / Wails v3' },
+    ],
   },
   {
     label: { en: 'Cloud, Infra & AI', pt: 'Cloud, Infra & IA', es: 'Cloud, Infra e IA' },
-    items: ['AWS EKS', 'Terraform', 'Docker', 'Cloudflare Pages/KV', 'OCI', 'LangChain / LangGraph', 'MCP / OAuth 2.1', 'Spring AI'],
+    items: [
+      { id: 'docker', name: 'Docker' },
+      { id: 'kubernetes', name: 'AWS EKS' },
+      { id: 'aws', name: 'AWS' },
+      { id: 'oci', name: 'OCI' },
+      { id: 'terraform', name: 'Terraform' },
+      { id: 'github-actions', name: 'GitHub Actions' },
+      { id: 'ai-mcp', name: 'LangGraph / MCP' },
+    ],
   },
 ];

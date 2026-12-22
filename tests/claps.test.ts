@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { onRequestGet, onRequestPost } from '../functions/api/claps/[[path]]';
 import {
   computeClapUpdate,
   hashClientIp,
@@ -6,7 +7,6 @@ import {
   validateClapIncrement,
   validateClapPath,
 } from '../src/lib/claps';
-import { onRequestGet, onRequestPost } from '../functions/api/claps/[[path]]';
 
 function createMockKV() {
   const store = new Map<string, string>();
@@ -74,9 +74,12 @@ describe('Cloudflare Pages Function /api/claps/[[path]]', () => {
     const path = ['en', 'how-to-keep-zustand-sync-with-storage'];
 
     const getRes = await onRequestGet({
-      request: new Request('https://pietrobondioli.com.br/api/claps/en/how-to-keep-zustand-sync-with-storage', {
-        headers: { 'CF-Connecting-IP': '198.51.100.42' },
-      }),
+      request: new Request(
+        'https://pietrobondioli.com.br/api/claps/en/how-to-keep-zustand-sync-with-storage',
+        {
+          headers: { 'CF-Connecting-IP': '198.51.100.42' },
+        }
+      ),
       env: { CLAPS_KV: kv, CLAPS_SALT: 'test-salt' },
       params: { path },
     });
@@ -87,14 +90,17 @@ describe('Cloudflare Pages Function /api/claps/[[path]]', () => {
     // Send 5 requests of 10 claps each -> hits cap of 50
     for (let i = 0; i < 5; i += 1) {
       const postRes = await onRequestPost({
-        request: new Request('https://pietrobondioli.com.br/api/claps/en/how-to-keep-zustand-sync-with-storage', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'CF-Connecting-IP': '198.51.100.42',
-          },
-          body: JSON.stringify({ count: 10 }),
-        }),
+        request: new Request(
+          'https://pietrobondioli.com.br/api/claps/en/how-to-keep-zustand-sync-with-storage',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'CF-Connecting-IP': '198.51.100.42',
+            },
+            body: JSON.stringify({ count: 10 }),
+          }
+        ),
         env: { CLAPS_KV: kv, CLAPS_SALT: 'test-salt' },
         params: { path },
       });
@@ -108,14 +114,17 @@ describe('Cloudflare Pages Function /api/claps/[[path]]', () => {
 
     // 6th request returns 429
     const cappedRes = await onRequestPost({
-      request: new Request('https://pietrobondioli.com.br/api/claps/en/how-to-keep-zustand-sync-with-storage', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'CF-Connecting-IP': '198.51.100.42',
-        },
-        body: JSON.stringify({ count: 1 }),
-      }),
+      request: new Request(
+        'https://pietrobondioli.com.br/api/claps/en/how-to-keep-zustand-sync-with-storage',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'CF-Connecting-IP': '198.51.100.42',
+          },
+          body: JSON.stringify({ count: 1 }),
+        }
+      ),
       env: { CLAPS_KV: kv, CLAPS_SALT: 'test-salt' },
       params: { path },
     });
