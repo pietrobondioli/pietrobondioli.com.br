@@ -15,6 +15,7 @@
     "check": "npm run lint && npm run typecheck",
     "security": "npm audit --omit=dev",
     "test:unit": "vitest run",
+    "test:e2e": "playwright test",
     "test": "npm run test:unit",
     "test:watch": "vitest",
     "seed:claps": "node scripts/seed-claps-kv.mjs"
@@ -36,6 +37,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
     "@biomejs/biome": "^2.6.11",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.15.3",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",

@@ -16,11 +16,14 @@
       "tests/**/*.ts",
       "astro.config.mjs",
       "vitest.config.ts",
+      "playwright.config.ts",
       "!dist",
       "!.astro",
       "!node_modules",
       "!public",
-      "!data"
+      "!data",
+      "!playwright-report",
+      "!test-results"
     ]
   },
   "formatter": {

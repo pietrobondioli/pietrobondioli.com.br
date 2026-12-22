@@ -18,6 +18,10 @@ Thumbs.db
 # Cloudflare local state
 .wrangler/
 
+# Playwright artifacts
+playwright-report/
+test-results/
+
 # Never commit local database dumps
 *.db
 *.db-journal
