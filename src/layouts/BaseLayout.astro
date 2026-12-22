@@ -1,0 +1,509 @@
+---
+import { getCollection } from 'astro:content';
+import { ClientRouter } from 'astro:transitions';
+import { BookOpen, FolderGit2, Home, Mail, Menu, Moon, Search, Sun, User, X } from 'lucide-react';
+import AchievementsWidget from '@/components/AchievementsWidget';
+import CommandPalette, { type PaletteArticle } from '@/components/CommandPalette';
+import MascotLogo from '@/components/MascotLogo.astro';
+import { GitHubIcon, LinkedInIcon } from '@/components/TechIcons';
+import { getArticleUrl, sortArticlesDesc } from '@/lib/articles';
+import {
+  HTML_LANG,
+  LOCALE_LABELS,
+  LOCALE_NAMES,
+  LOCALES,
+  type Locale,
+  STRINGS,
+  translateCategory,
+} from '@/lib/i18n';
+import { SOCIAL_LINKS } from '@/lib/profile';
+import '@/styles/global.css';
+
+interface Props {
+  locale: Locale;
+  title?: string | undefined;
+  description?: string | undefined;
+  activeNav: 'home' | 'projects' | 'about' | 'articles';
+  /** Optional explicit localized URLs (used on article pages for translationKey linking) */
+  translationUrls?: Partial<Record<Locale, string>> | undefined;
+  ogImage?: string | undefined;
+  showReadingProgress?: boolean | undefined;
+  isArticlePage?: boolean | undefined;
+}
+
+const {
+  locale,
+  title,
+  description,
+  activeNav,
+  translationUrls,
+  ogImage,
+  showReadingProgress = false,
+  isArticlePage = false,
+} = Astro.props;
+
+const t = STRINGS[locale];
+const pageTitle = title ? `${title} · Pietro Bondioli` : t.siteTitle;
+const pageDescription = description ?? t.siteDescription;
+
+const localeArticles = sortArticlesDesc(
+  await getCollection('articles', (entry) => entry.data.lang === locale)
+);
+const paletteArticles: PaletteArticle[] = localeArticles.map((entry) => ({
+  title: entry.data.title,
+  excerpt: entry.data.excerpt,
+  category: translateCategory(entry.data.category, locale),
+  url: getArticleUrl(locale, entry.data.slug),
+}));
+
+const navItems: Array<{
+  key: 'home' | 'projects' | 'about' | 'articles';
+  num: string;
+  label: string;
+  href: string;
+}> = [
+  { key: 'home', num: '01', label: t.nav.home, href: `/${locale}/` },
+  { key: 'projects', num: '02', label: t.nav.projects, href: `/${locale}/projects` },
+  { key: 'about', num: '03', label: t.nav.about, href: `/${locale}/about` },
+  { key: 'articles', num: '04', label: t.nav.articles, href: `/${locale}/articles` },
+];
+
+const routeSuffix = activeNav === 'home' ? '/' : `/${activeNav}`;
+
+function localeHref(target: Locale): string | null {
+  if (translationUrls) {
+    return translationUrls[target] ?? null;
+  }
+  return `/${target}${routeSuffix}`;
+}
+
+const paletteLangUrls: Record<Locale, string> = {
+  en: localeHref('en') ?? '/en/',
+  pt: localeHref('pt') ?? '/pt/',
+  es: localeHref('es') ?? '/es/',
+};
+---
+
+<!doctype html>
+<html lang={HTML_LANG[locale]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" href="/assets/icons/brand/corn-logo.png" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    {ogImage && <meta property="og:image" content={new URL(ogImage, Astro.site)} />}
+    <ClientRouter />
+
+    <!-- Zero-flash theme initialization & Astro view transition sync -->
+    <script is:inline>
+      (function () {
+        function getTheme() {
+          try {
+            const stored = localStorage.getItem('theme');
+            if (stored === 'dark' || stored === 'light') return stored;
+          } catch {}
+          return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        function applyTheme(theme) {
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.documentElement.dataset.theme = theme;
+        }
+        applyTheme(getTheme());
+        document.addEventListener('astro:after-swap', function () {
+          applyTheme(getTheme());
+        });
+      })();
+    </script>
+  </head>
+
+  <body class="min-h-screen antialiased">
+    {showReadingProgress && (
+      <div class="reading-progress-track" aria-hidden="true">
+        <div class="reading-progress-bar" />
+      </div>
+    )}
+
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-[var(--color-spine)] focus:px-3 focus:py-2 focus:text-sm focus:text-[var(--color-spine-text)]"
+    >
+      Skip to content
+    </a>
+
+    <div class="flex min-h-screen flex-col md:flex-row">
+      <!-- Desktop Sticky Forest Spine -->
+      <aside
+        aria-label="Primary navigation"
+        class="hidden md:sticky md:top-0 md:flex md:h-screen md:w-[260px] lg:w-[276px] md:shrink-0 md:flex-col md:justify-between border-r border-[var(--color-spine-border)] bg-[var(--color-spine)] text-[var(--color-spine-text)] px-7 py-8"
+      >
+        <div class="flex flex-col gap-9">
+          <!-- Brand -->
+          <a href={`/${locale}/`} class="group block focus-visible:outline-[var(--color-spine-accent)]">
+            <div class="flex items-center gap-2.5">
+              <MascotLogo size="sm" />
+              <span class="font-display text-lg font-bold tracking-tight text-[var(--color-spine-text)]">
+                Pietro Bondioli
+              </span>
+            </div>
+            <p class="mt-3 text-xs leading-relaxed text-[var(--color-spine-muted)]">
+              {t.role}<br />
+              {t.location}
+            </p>
+          </a>
+
+          <!-- Quick search trigger -->
+          <button
+            type="button"
+            data-open-palette
+            class="flex w-full cursor-pointer items-center justify-between rounded-md border border-[var(--color-spine-border)] bg-[var(--color-spine-elevated)]/65 px-3 py-2 text-xs text-[var(--color-spine-muted)] transition-colors hover:border-[var(--color-spine-accent)] hover:text-[var(--color-spine-text)] focus-visible:outline-[var(--color-spine-accent)]"
+          >
+            <span class="inline-flex items-center gap-2">
+              <Search className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t.nav.search}</span>
+            </span>
+            <kbd class="rounded border border-[var(--color-spine-border)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--color-spine-muted)]">
+              ⌘K
+            </kbd>
+          </button>
+
+          <!-- Numbered Nav with icons -->
+          <nav class="flex flex-col gap-1.5" aria-label="Main sections">
+            {navItems.map((item) => {
+              const isActive = item.key === activeNav;
+              return (
+                <a
+                  href={item.href}
+                  aria-current={isActive ? 'page' : undefined}
+                  class:list={[
+                    'group relative flex items-center gap-3 rounded-md px-3 py-2.5 transition-colors duration-150 focus-visible:outline-[var(--color-spine-accent)]',
+                    isActive
+                      ? 'bg-[var(--color-spine-elevated)] text-[var(--color-spine-text)]'
+                      : 'text-[var(--color-spine-muted)] hover:bg-[var(--color-spine-elevated)]/60 hover:text-[var(--color-spine-text)]',
+                  ]}
+                >
+                  <span
+                    class:list={[
+                      'h-4 w-0.5 rounded-full transition-colors',
+                      isActive
+                        ? 'bg-[var(--color-spine-accent)]'
+                        : 'bg-transparent group-hover:bg-[var(--color-spine-highlight)]/40',
+                    ]}
+                    aria-hidden="true"
+                  />
+                  <span
+                    class:list={[
+                      'font-mono text-xs tabular-nums transition-colors',
+                      isActive
+                        ? 'text-[var(--color-spine-accent)]'
+                        : 'text-[var(--color-spine-muted)]/80 group-hover:text-[var(--color-spine-highlight)]',
+                    ]}
+                  >
+                    {item.num}
+                  </span>
+                  {item.key === 'home' && <Home className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />}
+                  {item.key === 'projects' && <FolderGit2 className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />}
+                  {item.key === 'about' && <User className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />}
+                  {item.key === 'articles' && <BookOpen className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />}
+                  <span class="font-heading text-sm font-medium tracking-tight">
+                    {item.label}
+                  </span>
+                </a>
+              );
+            })}
+          </nav>
+        </div>
+
+        <!-- Controls & Social -->
+        <div class="flex flex-col gap-5 border-t border-[var(--color-spine-border)] pt-6">
+          <!-- Locale & Theme -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1 rounded-md border border-[var(--color-spine-border)] bg-[var(--color-spine-elevated)]/70 p-0.5" role="group" aria-label="Language switcher">
+              {LOCALES.map((loc) => {
+                const href = localeHref(loc);
+                const isCurrent = loc === locale;
+                if (!href) {
+                  return (
+                    <span
+                      class="px-2 py-1 font-mono text-[11px] text-[var(--color-spine-muted)]/40 cursor-not-allowed"
+                      title={`${LOCALE_NAMES[loc]} unavailable for this article`}
+                    >
+                      {LOCALE_LABELS[loc]}
+                    </span>
+                  );
+                }
+                return (
+                  <a
+                    href={href}
+                    aria-current={isCurrent ? 'true' : undefined}
+                    title={LOCALE_NAMES[loc]}
+                    class:list={[
+                      'rounded px-2 py-1 font-mono text-[11px] font-medium transition-colors focus-visible:outline-[var(--color-spine-accent)]',
+                      isCurrent
+                        ? 'bg-[var(--color-spine-accent)] text-[#06211b]'
+                        : 'text-[var(--color-spine-muted)] hover:text-[var(--color-spine-text)]',
+                    ]}
+                  >
+                    {LOCALE_LABELS[loc]}
+                  </a>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              data-theme-toggle
+              aria-label={t.theme.toggle}
+              title={t.theme.toggle}
+              class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--color-spine-border)] bg-[var(--color-spine-elevated)]/70 text-[var(--color-spine-muted)] transition-colors hover:border-[var(--color-spine-accent)] hover:text-[var(--color-spine-text)] focus-visible:outline-[var(--color-spine-accent)] cursor-pointer"
+            >
+              <Sun className="h-4 w-4 hidden dark:block" />
+              <Moon className="h-4 w-4 block dark:hidden" />
+            </button>
+          </div>
+
+          <!-- Direct Social & subtle micro-achievement counter -->
+          <div class="flex items-center justify-between gap-2 text-[var(--color-spine-muted)]">
+            <div class="flex items-center gap-3">
+              <a
+                href={SOCIAL_LINKS.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+                class="transition-colors hover:text-[var(--color-spine-highlight)] focus-visible:outline-[var(--color-spine-accent)]"
+              >
+                <GitHubIcon className="h-4 w-4" />
+              </a>
+              <a
+                href={SOCIAL_LINKS.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                class="transition-colors hover:text-[var(--color-spine-highlight)] focus-visible:outline-[var(--color-spine-accent)]"
+              >
+                <LinkedInIcon className="h-4 w-4" />
+              </a>
+              <a
+                href={`mailto:${SOCIAL_LINKS.email}`}
+                aria-label="Email"
+                class="transition-colors hover:text-[var(--color-spine-highlight)] focus-visible:outline-[var(--color-spine-accent)]"
+              >
+                <Mail className="h-4 w-4" />
+              </a>
+            </div>
+
+            <AchievementsWidget client:load locale={locale} isArticlePage={isArticlePage} />
+          </div>
+        </div>
+      </aside>
+
+      <!-- Mobile Header & Drawer -->
+      <header class="sticky top-0 z-40 border-b border-[var(--color-spine-border)] bg-[var(--color-spine)] text-[var(--color-spine-text)] md:hidden">
+        <div class="flex items-center justify-between px-4 py-3">
+          <a href={`/${locale}/`} class="group flex items-center gap-2 focus-visible:outline-[var(--color-spine-accent)]">
+            <MascotLogo size="sm" class="h-7 w-7" />
+            <span class="font-display text-base font-bold tracking-tight">Pietro Bondioli</span>
+          </a>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              data-open-palette
+              aria-label={t.nav.search}
+              class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--color-spine-border)] bg-[var(--color-spine-elevated)]/70 text-[var(--color-spine-text)] cursor-pointer"
+            >
+              <Search className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              data-theme-toggle
+              aria-label={t.theme.toggle}
+              class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--color-spine-border)] bg-[var(--color-spine-elevated)]/70 text-[var(--color-spine-text)] cursor-pointer"
+            >
+              <Sun className="h-4 w-4 hidden dark:block" />
+              <Moon className="h-4 w-4 block dark:hidden" />
+            </button>
+            <button
+              type="button"
+              data-menu-toggle
+              aria-label="Toggle navigation menu"
+              aria-expanded="false"
+              aria-controls="mobile-drawer"
+              class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--color-spine-border)] bg-[var(--color-spine-elevated)]/70 text-[var(--color-spine-text)] cursor-pointer"
+            >
+              <Menu data-menu-open-icon className="h-4 w-4" />
+              <X data-menu-close-icon className="h-4 w-4 hidden" />
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="mobile-drawer"
+          class="hidden border-t border-[var(--color-spine-border)] bg-[var(--color-spine)] px-4 pb-5 pt-3"
+        >
+          <nav class="flex flex-col gap-1" aria-label="Mobile sections">
+            {navItems.map((item) => {
+              const isActive = item.key === activeNav;
+              return (
+                <a
+                  href={item.href}
+                  aria-current={isActive ? 'page' : undefined}
+                  class:list={[
+                    'flex items-center gap-3 rounded-md px-3 py-2.5 text-sm',
+                    isActive
+                      ? 'bg-[var(--color-spine-elevated)] text-[var(--color-spine-text)]'
+                      : 'text-[var(--color-spine-muted)] hover:bg-[var(--color-spine-elevated)]/60 hover:text-[var(--color-spine-text)]',
+                  ]}
+                >
+                  <span class:list={['font-mono text-xs tabular-nums', isActive ? 'text-[var(--color-spine-accent)]' : 'text-[var(--color-spine-muted)]']}>
+                    {item.num}
+                  </span>
+                  {item.key === 'home' && <Home className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />}
+                  {item.key === 'projects' && <FolderGit2 className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />}
+                  {item.key === 'about' && <User className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />}
+                  {item.key === 'articles' && <BookOpen className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden="true" />}
+                  <span class="font-heading font-medium">{item.label}</span>
+                </a>
+              );
+            })}
+          </nav>
+
+          <div class="mt-4 flex items-center justify-between border-t border-[var(--color-spine-border)] pt-4">
+            <div class="flex items-center gap-1 rounded-md border border-[var(--color-spine-border)] bg-[var(--color-spine-elevated)]/70 p-0.5">
+              {LOCALES.map((loc) => {
+                const href = localeHref(loc);
+                const isCurrent = loc === locale;
+                if (!href) {
+                  return (
+                    <span class="px-2.5 py-1 font-mono text-xs text-[var(--color-spine-muted)]/40">
+                      {LOCALE_LABELS[loc]}
+                    </span>
+                  );
+                }
+                return (
+                  <a
+                    href={href}
+                    aria-current={isCurrent ? 'true' : undefined}
+                    class:list={[
+                      'rounded px-2.5 py-1 font-mono text-xs font-medium',
+                      isCurrent
+                        ? 'bg-[var(--color-spine-accent)] text-[#06211b]'
+                        : 'text-[var(--color-spine-muted)]',
+                    ]}
+                  >
+                    {LOCALE_LABELS[loc]}
+                  </a>
+                );
+              })}
+            </div>
+
+            <div class="flex items-center gap-3 text-[var(--color-spine-muted)]">
+              <a href={SOCIAL_LINKS.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <GitHubIcon className="h-4 w-4" />
+              </a>
+              <a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                <LinkedInIcon className="h-4 w-4" />
+              </a>
+              <a href={`mailto:${SOCIAL_LINKS.email}`} aria-label="Email">
+                <Mail className="h-4 w-4" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Reading Stage -->
+      <div class="flex min-w-0 flex-1 flex-col bg-[var(--bg)] text-[var(--ink)]">
+        <main id="main-content" class="mx-auto w-full max-w-4xl flex-1 px-6 py-12 sm:px-10 md:py-16 lg:px-14 lg:py-20">
+          <slot />
+        </main>
+
+        <footer class="border-t border-[var(--border)]">
+          <div class="mx-auto flex w-full max-w-4xl flex-col gap-3 px-6 py-8 text-xs text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between sm:px-10 lg:px-14">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span class="font-medium text-[var(--ink)]">© {new Date().getFullYear()} {t.footer.rights}</span>
+              <span>{t.footer.tagline}</span>
+            </div>
+            <div class="flex items-center gap-4 font-mono">
+              <a href={`mailto:${t.footer.email}`} class="transition-colors hover:text-[var(--accent)]">
+                {t.footer.email}
+              </a>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <CommandPalette
+      client:load
+      locale={locale}
+      email={SOCIAL_LINKS.email}
+      articles={paletteArticles}
+      langUrls={paletteLangUrls}
+      labels={{
+        placeholder: t.palette.placeholder,
+        empty: t.palette.empty,
+        pages: t.palette.pages,
+        articles: t.palette.articles,
+        actions: t.palette.actions,
+        home: t.nav.home,
+        projects: t.nav.projects,
+        about: t.nav.about,
+        articlesPage: t.nav.articles,
+        toggleTheme: t.palette.toggleTheme,
+        copyEmail: t.palette.copyEmail,
+        copiedEmail: t.palette.copiedEmail,
+        switchLang: t.palette.switchLang,
+      }}
+    />
+
+    <!-- Interactive theme toggle, palette trigger & mobile menu wiring (safe with Astro ClientRouter) -->
+    <script>
+      import { unlockAchievement } from '@/lib/achievements';
+
+      function bindShellControls() {
+        document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.contains('dark');
+            const next = isDark ? 'light' : 'dark';
+            document.documentElement.classList.toggle('dark', next === 'dark');
+            document.documentElement.dataset.theme = next;
+            try {
+              localStorage.setItem('theme', next);
+            } catch {}
+            unlockAchievement('night-owl');
+            window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: next } }));
+          });
+        });
+
+        document.querySelectorAll('[data-open-palette]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            window.dispatchEvent(new CustomEvent('pb:open-palette'));
+          });
+        });
+
+        const menuBtn = document.querySelector('[data-menu-toggle]');
+        const drawer = document.getElementById('mobile-drawer');
+        const openIcon = document.querySelector('[data-menu-open-icon]');
+        const closeIcon = document.querySelector('[data-menu-close-icon]');
+
+        if (menuBtn && drawer) {
+          menuBtn.addEventListener('click', () => {
+            const isOpen = !drawer.classList.contains('hidden');
+            drawer.classList.toggle('hidden', isOpen);
+            menuBtn.setAttribute('aria-expanded', String(!isOpen));
+            openIcon?.classList.toggle('hidden', !isOpen);
+            closeIcon?.classList.toggle('hidden', isOpen);
+          });
+        }
+      }
+
+      document.addEventListener('astro:page-load', bindShellControls);
+    </script>
+  </body>
+</html>

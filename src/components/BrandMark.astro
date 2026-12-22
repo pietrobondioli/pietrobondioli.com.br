@@ -1,0 +1,46 @@
+---
+interface Props {
+  kind: 'syniti' | 'take-blip' | 'essencial' | 'freelance' | 'mackenzie';
+  alt: string;
+}
+
+const { kind, alt } = Astro.props;
+
+const rasterMap: Partial<Record<Props['kind'], string>> = {
+  syniti: '/assets/icons/about/syniti-logo.png',
+  'take-blip': '/assets/icons/about/blip-logo.svg',
+  essencial: '/assets/icons/about/essencial-gestao-publica-logo.png',
+  mackenzie: '/assets/icons/about/mackenzie-logo.png',
+};
+
+const logoSrc = rasterMap[kind];
+---
+
+<span class="inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-[#f8fafc] p-1.5 shadow-xs dark:border-slate-700/70">
+  {logoSrc ? (
+    <img
+      src={logoSrc}
+      alt={alt}
+      width="32"
+      height="32"
+      loading="lazy"
+      decoding="async"
+      class="h-full w-full object-contain"
+    />
+  ) : (
+    <svg
+      viewBox="0 0 24 24"
+      class="h-5 w-5 text-[#0c2d25]"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m8 8-4 4 4 4" />
+      <path d="m16 8 4 4-4 4" />
+      <path d="m13 6-2 12" />
+    </svg>
+  )}
+</span>

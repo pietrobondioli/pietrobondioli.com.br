@@ -1,0 +1,11 @@
+title = "pietrobondioli.com.br gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow Prisma CUID translationKey IDs and non-secret localStorage key name"
+regexes = [
+  '''^c[a-z0-9]{24}$''',
+  '''^pb_v2_achievements$''',
+]

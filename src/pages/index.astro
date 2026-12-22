@@ -1,0 +1,36 @@
+---
+import '@/styles/global.css';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" href="/assets/icons/brand/corn-logo.png" />
+    <title>Pietro Bondioli — Senior Software Engineer</title>
+    <meta name="description" content="Distributed systems, full-stack craft, and AI-native platforms." />
+    <meta http-equiv="refresh" content="0;url=/en/" />
+    <script is:inline>
+      (function () {
+        const nav = (navigator.language || 'en').toLowerCase();
+        const target = nav.startsWith('pt') ? '/pt/' : nav.startsWith('es') ? '/es/' : '/en/';
+        if (window.location.pathname === '/' || window.location.pathname === '/index.html') {
+          window.location.replace(target);
+        }
+      })();
+    </script>
+  </head>
+  <body class="flex min-h-screen items-center justify-center bg-[#0c2d25] p-6 text-[#ecfdf5]">
+    <main class="max-w-md text-center">
+      <h1 class="font-display text-3xl font-extrabold tracking-tight">Pietro Bondioli</h1>
+      <p class="mt-2 text-sm text-[#98c7b6]">Redirecting to your preferred language…</p>
+      <div class="mt-6 flex items-center justify-center gap-3 font-mono text-sm">
+        <a href="/en/" class="rounded border border-[#1b5043] bg-[#113b31] px-4 py-2 hover:border-[#34d399]">English</a>
+        <a href="/pt/" class="rounded border border-[#1b5043] bg-[#113b31] px-4 py-2 hover:border-[#34d399]">Português</a>
+        <a href="/es/" class="rounded border border-[#1b5043] bg-[#113b31] px-4 py-2 hover:border-[#34d399]">Español</a>
+      </div>
+    </main>
+  </body>
+</html>
