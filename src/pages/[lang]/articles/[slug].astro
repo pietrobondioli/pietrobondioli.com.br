@@ -1,0 +1,149 @@
+---
+import { getCollection, render } from 'astro:content';
+import { ArrowLeft, Languages } from 'lucide-react';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ClapButton from '@/components/ClapButton';
+import GiscusComments from '@/components/GiscusComments.astro';
+import {
+  formatDate,
+  LOCALE_NAMES,
+  LOCALES,
+  STRINGS,
+  translateCategory,
+  type Locale,
+} from '@/lib/i18n';
+import { buildTranslationMap, estimateReadingTime, getArticleUrl } from '@/lib/articles';
+
+export async function getStaticPaths() {
+  const all = await getCollection('articles');
+  const translationMap = buildTranslationMap(all);
+
+  return all.map((entry) => ({
+    params: {
+      lang: entry.data.lang,
+      slug: entry.data.slug,
+    },
+    props: {
+      entry,
+      translations: translationMap.get(entry.data.translationKey) ?? {},
+    },
+  }));
+}
+
+const { entry, translations } = Astro.props;
+const locale = entry.data.lang as Locale;
+const t = STRINGS[locale];
+const { Content } = await render(entry);
+
+const readingMins = estimateReadingTime(entry.body ?? '');
+
+const translationUrls: Partial<Record<Locale, string>> = {};
+for (const loc of LOCALES) {
+  const match = translations[loc];
+  if (match) {
+    translationUrls[loc] = getArticleUrl(loc, match.slug);
+  }
+}
+
+const otherTranslations = LOCALES.filter(
+  (loc) => loc !== locale && Boolean(translationUrls[loc])
+);
+
+const clapsSingular = t.articles.clapsCount(1);
+const clapsPlural = t.articles.clapsCount(999).replace('999', '{n}');
+---
+
+<BaseLayout
+  locale={locale}
+  activeNav="articles"
+  title={entry.data.title}
+  description={entry.data.excerpt}
+  translationUrls={translationUrls}
+  ogImage={entry.data.imageUrl}
+>
+  <article>
+    <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <a
+        href={`/${locale}/articles`}
+        class="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+        <span>{t.articles.backToList}</span>
+      </a>
+
+      {otherTranslations.length > 0 && (
+        <div class="inline-flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--muted)]">
+          <Languages className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+          <span>{t.articles.availableIn}:</span>
+          {otherTranslations.map((loc) => (
+            <a
+              href={translationUrls[loc]}
+              class="rounded border border-[var(--border)] px-2 py-0.5 text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              {LOCALE_NAMES[loc]}
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <header class="border-b border-[var(--border)] pb-8">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-[var(--muted)] tabular-nums">
+        <span class="rounded border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2 py-0.5 font-medium text-[var(--accent)]">
+          {translateCategory(entry.data.category, locale)}
+        </span>
+        <time datetime={entry.data.publishedAt}>
+          {t.articles.publishedOn} {formatDate(entry.data.publishedAt, locale)}
+        </time>
+        <span aria-hidden="true">·</span>
+        <span>{t.articles.readingTime(readingMins)}</span>
+      </div>
+
+      <h1 class="mt-4 font-display text-[clamp(1.9rem,4vw,2.9rem)] font-extrabold leading-[1.1] tracking-[-0.03em] text-[var(--ink)]">
+        {entry.data.title}
+      </h1>
+
+      <p class="mt-4 max-w-[66ch] text-base leading-relaxed text-[var(--muted)] sm:text-lg">
+        {entry.data.excerpt}
+      </p>
+
+      <div class="mt-5 flex items-center gap-2 text-sm text-[var(--muted)]">
+        <span>{t.articles.shareNote}</span>
+        <strong class="font-medium text-[var(--ink)]">{entry.data.authorName}</strong>
+      </div>
+    </header>
+
+    <figure class="my-8 overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)]">
+      <img
+        src={entry.data.imageUrl}
+        alt={entry.data.imageAlt}
+        class="w-full h-auto max-h-[460px] object-cover"
+      />
+    </figure>
+
+    <div class="article-prose">
+      <Content />
+    </div>
+
+    <!-- Clap Interaction -->
+    <div class="mt-14 border-t border-[var(--border)] pt-8">
+      <ClapButton
+        client:visible
+        lang={locale}
+        slug={entry.data.slug}
+        initialClaps={entry.data.legacyClaps}
+        label={t.articles.clapLabel}
+        limitReachedText={t.articles.clapLimitReached}
+        errorText={t.articles.clapError}
+        clapsTemplateSingular={clapsSingular}
+        clapsTemplatePlural={clapsPlural}
+      />
+    </div>
+
+    <GiscusComments
+      locale={locale}
+      heading={t.articles.commentsHeading}
+      placeholder={t.articles.commentsPlaceholder}
+    />
+  </article>
+</BaseLayout>

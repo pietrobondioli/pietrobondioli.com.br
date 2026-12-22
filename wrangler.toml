@@ -1,0 +1,10 @@
+name = "pietrobondioli-site"
+pages_build_output_dir = "dist"
+compatibility_date = "2025-05-01"
+
+# Create a KV namespace in Cloudflare dashboard or via:
+#   npx wrangler kv namespace create CLAPS_KV
+# Then replace the placeholder id below before deploying.
+[[kv_namespaces]]
+binding = "CLAPS_KV"
+id = "REPLACE_WITH_CLAPS_KV_NAMESPACE_ID"

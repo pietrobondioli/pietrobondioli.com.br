@@ -1,0 +1,82 @@
+---
+import type { Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  heading: string;
+  placeholder: string;
+}
+
+const { locale, heading, placeholder } = Astro.props;
+
+const repoId = import.meta.env.PUBLIC_GISCUS_REPO_ID ?? '';
+const category = import.meta.env.PUBLIC_GISCUS_CATEGORY ?? 'Announcements';
+const categoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID ?? '';
+const configured = Boolean(repoId && categoryId);
+const giscusLang = locale === 'pt' ? 'pt' : locale === 'es' ? 'es' : 'en';
+---
+
+<section class="mt-14 border-t border-[var(--border)] pt-10" aria-labelledby="comments-heading">
+  <h2 id="comments-heading" class="font-heading text-xl font-bold tracking-tight text-[var(--ink)]">
+    {heading}
+  </h2>
+
+  {configured ? (
+    <div
+      id="giscus-container"
+      class="mt-6"
+      data-repo="pietrobondioli/pietrobondioli.com.br"
+      data-repo-id={repoId}
+      data-category={category}
+      data-category-id={categoryId}
+      data-lang={giscusLang}
+    />
+  ) : (
+    <div class="mt-4 rounded-lg border border-dashed border-[var(--border-strong)] bg-[var(--bg-subtle)] px-5 py-6 text-sm leading-relaxed text-[var(--muted)]">
+      {placeholder}
+    </div>
+  )}
+</section>
+
+{configured && (
+  <script>
+    function mountGiscus() {
+      const container = document.getElementById('giscus-container');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const theme = document.documentElement.classList.contains('dark') ? 'dark_dimmed' : 'light';
+      const script = document.createElement('script');
+      script.src = 'https://giscus.app/client.js';
+      script.setAttribute('data-repo', container.dataset.repo ?? '');
+      script.setAttribute('data-repo-id', container.dataset.repoId ?? '');
+      script.setAttribute('data-category', container.dataset.category ?? 'Announcements');
+      script.setAttribute('data-category-id', container.dataset.categoryId ?? '');
+      script.setAttribute('data-mapping', 'pathname');
+      script.setAttribute('data-strict', '0');
+      script.setAttribute('data-reactions-enabled', '1');
+      script.setAttribute('data-emit-metadata', '0');
+      script.setAttribute('data-input-position', 'bottom');
+      script.setAttribute('data-theme', theme);
+      script.setAttribute('data-lang', container.dataset.lang ?? 'en');
+      script.setAttribute('data-loading', 'lazy');
+      script.crossOrigin = 'anonymous';
+      script.async = true;
+      container.appendChild(script);
+    }
+
+    function syncGiscusTheme(event: Event) {
+      const iframe = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+      if (!iframe || !iframe.contentWindow) return;
+      const custom = event as CustomEvent<{ theme: 'light' | 'dark' }>;
+      const theme = custom.detail?.theme === 'dark' ? 'dark_dimmed' : 'light';
+      iframe.contentWindow.postMessage(
+        { giscus: { setConfig: { theme } } },
+        'https://giscus.app'
+      );
+    }
+
+    document.addEventListener('astro:page-load', mountGiscus);
+    window.addEventListener('themechange', syncGiscusTheme);
+  </script>
+)}

@@ -1,0 +1,63 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ArticlesBrowser, { type ArticleCardItem } from '@/components/ArticlesBrowser';
+import { formatDate, LOCALES, STRINGS, translateCategory, type Locale } from '@/lib/i18n';
+import { estimateReadingTime, getArticleUrl, getCategories, sortArticlesDesc } from '@/lib/articles';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const locale = Astro.params.lang as Locale;
+const t = STRINGS[locale];
+
+const rawArticles = sortArticlesDesc(
+  await getCollection('articles', (entry) => entry.data.lang === locale)
+);
+
+const categories = getCategories(rawArticles).map((cat) => ({
+  value: cat,
+  label: translateCategory(cat, locale),
+}));
+
+const items: ArticleCardItem[] = rawArticles.map((entry) => ({
+  slug: entry.data.slug,
+  url: getArticleUrl(locale, entry.data.slug),
+  title: entry.data.title,
+  excerpt: entry.data.excerpt,
+  category: entry.data.category,
+  categoryLabel: translateCategory(entry.data.category, locale),
+  publishedAt: entry.data.publishedAt,
+  formattedDate: formatDate(entry.data.publishedAt, locale),
+  readingTimeLabel: t.articles.readingTime(estimateReadingTime(entry.body ?? '')),
+  imageUrl: entry.data.imageUrl,
+  imageAlt: entry.data.imageAlt,
+  legacyClaps: entry.data.legacyClaps,
+}));
+---
+
+<BaseLayout
+  locale={locale}
+  activeNav="articles"
+  title={t.articles.title}
+  description={t.articles.subtitle}
+>
+  <header class="border-b border-[var(--border)] pb-10 mb-8">
+    <h1 class="font-display text-[clamp(2.2rem,4.5vw,3.25rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-[var(--ink)]">
+      {t.articles.title}
+    </h1>
+    <p class="mt-4 max-w-[65ch] text-base leading-relaxed text-[var(--muted)]">
+      {t.articles.subtitle}
+    </p>
+  </header>
+
+  <ArticlesBrowser
+    client:load
+    articles={items}
+    categories={categories}
+    allLabel={t.articles.allCategories}
+    searchPlaceholder={t.articles.searchPlaceholder}
+    emptyText={t.articles.emptySearch}
+  />
+</BaseLayout>
