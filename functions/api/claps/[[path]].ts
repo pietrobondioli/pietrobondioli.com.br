@@ -58,9 +58,8 @@ function getSeedClaps(lang: string, slug: string): number {
   return typeof seedRecord[key] === 'number' ? seedRecord[key] : 0;
 }
 
-function getDailySalt(lang: string, slug: string, configuredSalt?: string): string {
-  const day = new Date().toISOString().slice(0, 10);
-  return `${configuredSalt ?? 'pietrobondioli-claps'}:${day}:${lang}/${slug}`;
+function getArticleSalt(lang: string, slug: string, configuredSalt?: string): string {
+  return `${configuredSalt ?? 'pietrobondioli-claps'}:${lang}/${slug}`;
 }
 
 export async function onRequestGet(context: EventContext): Promise<Response> {
@@ -81,7 +80,7 @@ export async function onRequestGet(context: EventContext): Promise<Response> {
     totalRaw !== null ? Math.max(fallbackClaps, parseInt(totalRaw, 10) || 0) : fallbackClaps;
 
   const clientIp = context.request.headers.get('CF-Connecting-IP') ?? 'unknown';
-  const ipHash = await hashClientIp(clientIp, getDailySalt(lang, slug, context.env.CLAPS_SALT));
+  const ipHash = await hashClientIp(clientIp, getArticleSalt(lang, slug, context.env.CLAPS_SALT));
   const userRaw = await context.env.CLAPS_KV.get(getUserClapStorageKey(lang, slug, ipHash));
   const userClaps = userRaw !== null ? Math.max(0, parseInt(userRaw, 10) || 0) : 0;
 
@@ -117,7 +116,7 @@ export async function onRequestPost(context: EventContext): Promise<Response> {
 
   const totalKey = getClapStorageKey(lang, slug);
   const clientIp = context.request.headers.get('CF-Connecting-IP') ?? 'unknown';
-  const ipHash = await hashClientIp(clientIp, getDailySalt(lang, slug, context.env.CLAPS_SALT));
+  const ipHash = await hashClientIp(clientIp, getArticleSalt(lang, slug, context.env.CLAPS_SALT));
   const userKey = getUserClapStorageKey(lang, slug, ipHash);
 
   const [totalRaw, userRaw] = await Promise.all([

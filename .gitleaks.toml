@@ -8,11 +8,11 @@ description = "Allow Prisma CUID translationKey frontmatter fields in exported a
 condition = "AND"
 paths = ['''^src/content/articles/(en|pt|es)/.*\.md$''']
 regexTarget = "line"
-regexes = ['''^translationKey:\s*"c[a-z0-9]{20,}"$''']
+regexes = ['''(?m)^translationKey:\s*"c[a-z0-9]{20,}"$''']
 
 [[allowlists]]
 description = "Allow non-secret localStorage key name in achievements helper"
 condition = "AND"
 paths = ['''^src/lib/achievements\.ts$''']
 regexTarget = "line"
-regexes = ['''^export const ACHIEVEMENT_STORAGE_KEY = 'pb_v2_achievements';$''']
+regexes = ['''(?m)^export const ACHIEVEMENT_STORAGE_KEY = 'pb_v2_achievements';$''']

@@ -94,16 +94,16 @@ test.describe('pietrobondioli.com.br smoke suite', () => {
 
   test('interactive tech-stack filter highlights matching entries', async ({ page }) => {
     await page.goto('/en/');
-    const goTab = page.getByRole('tab', { name: 'Go', exact: true });
-    await goTab.scrollIntoViewIfNeeded();
+    const goButton = page.getByRole('button', { name: 'Go', exact: true });
+    await goButton.scrollIntoViewIfNeeded();
     await page.waitForLoadState('networkidle');
-    await goTab.click();
-    await expect(goTab).toHaveAttribute('aria-selected', 'true');
+    await goButton.click();
+    await expect(goButton).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByText('Randonamer').first()).toBeVisible();
 
-    const dockerTab = page.getByRole('tab', { name: 'Docker', exact: true });
-    await dockerTab.click();
-    await expect(dockerTab).toHaveAttribute('aria-selected', 'true');
+    const dockerButton = page.getByRole('button', { name: 'Docker', exact: true });
+    await dockerButton.click();
+    await expect(dockerButton).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('link', { name: /docker/i }).first()).toBeVisible();
   });
 });

@@ -9,7 +9,7 @@ Personal website, engineering timeline, project showcase, and trilingual technic
 - **Typography:** Self-hosted Syne, Archivo, Inter, and IBM Plex Mono (`@fontsource/*`)
 - **Content:** 56 published articles (`en`: 19, `pt`: 19, `es`: 18) in `src/content/articles/{en,pt,es}/*.md` linked by `translationKey`
 - **Comments:** Giscus (GitHub Discussions) wired to `pietrobondioli/pietrobondioli.com.br`
-- **Claps API:** Cloudflare Pages Function (`functions/api/claps/[[path]].ts`) backed by `CLAPS_KV` with SHA-256 salted daily IP hashing and a 50-clap cap per user per article
+- **Claps API:** Cloudflare Pages Function (`functions/api/claps/[[path]].ts`) backed by `CLAPS_KV` with SHA-256 salted IP hashing and a 50-clap cap per user per article (30-day KV TTL)
 - **Tests & CI:** Vitest unit tests + GitHub Actions (`.github/workflows/ci.yml`)
 
 ## Local development
@@ -39,7 +39,7 @@ npm run build   # production build -> dist/
    npm run seed:claps -- --dry-run
    npm run seed:claps -- --namespace-id <KV_NAMESPACE_ID> --remote
    ```
-   Optional: set `CLAPS_SALT` as a Cloudflare Pages secret for custom daily IP-hash salting.
+   Optional: set `CLAPS_SALT` as a Cloudflare Pages secret for custom IP-hash salting.
 
 2. **Giscus comments**
    Configure the following environment variables in Cloudflare Pages (see `.env.example`):

@@ -52,9 +52,8 @@ export default function InteractiveTechStack({
             <h3 className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--muted)]">
               {group.label}
             </h3>
-            <div
-              className="flex flex-wrap items-center gap-1.5"
-              role="tablist"
+            <fieldset
+              className="m-0 flex flex-wrap items-center gap-1.5 border-0 p-0"
               aria-label={group.label}
             >
               {group.items.map((entry) => {
@@ -63,8 +62,7 @@ export default function InteractiveTechStack({
                   <button
                     key={entry.id}
                     type="button"
-                    role="tab"
-                    aria-selected={isSelected}
+                    aria-pressed={isSelected}
                     onMouseEnter={() => setSelectedId(entry.id)}
                     onFocus={() => setSelectedId(entry.id)}
                     onClick={() => handleSelect(entry.id)}
@@ -79,7 +77,7 @@ export default function InteractiveTechStack({
                   </button>
                 );
               })}
-            </div>
+            </fieldset>
           </div>
         ))}
       </div>

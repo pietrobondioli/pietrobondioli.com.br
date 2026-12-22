@@ -64,7 +64,22 @@ export default function ClapButton({
       });
     return () => {
       active = false;
-      if (timerRef.current) clearTimeout(timerRef.current);
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      while (pendingRef.current > 0) {
+        const batch = Math.min(pendingRef.current, MAX_CLAPS_PER_REQUEST);
+        pendingRef.current -= batch;
+        void fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ count: batch }),
+          keepalive: true,
+        }).catch(() => {
+          // Best-effort flush on unmount; ignore network errors
+        });
+      }
     };
   }, [apiUrl, initialClaps]);
 

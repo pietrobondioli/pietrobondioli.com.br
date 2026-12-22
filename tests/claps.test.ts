@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { onRequestGet, onRequestPost } from '../functions/api/claps/[[path]]';
 import {
   computeClapUpdate,
@@ -130,6 +130,52 @@ describe('Cloudflare Pages Function /api/claps/[[path]]', () => {
     });
     expect(cappedRes.status).toBe(429);
     expect(await cappedRes.json()).toMatchObject({ claps: 53, userClaps: 50 });
+  });
+
+  it('keeps an IP capped at 429 across UTC midnight for the full KV TTL', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-12-21T23:59:00Z'));
+      const kv = createMockKV();
+      const path = ['en', 'cors-illustrated-guide'];
+      const url = 'https://pietrobondioli.com.br/api/claps/en/cors-illustrated-guide';
+
+      for (let i = 0; i < 5; i += 1) {
+        const res = await onRequestPost({
+          request: new Request(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'CF-Connecting-IP': '198.51.100.99',
+            },
+            body: JSON.stringify({ count: 10 }),
+          }),
+          env: { CLAPS_KV: kv, CLAPS_SALT: 'test-salt' },
+          params: { path },
+        });
+        expect(res.status).toBe(200);
+      }
+
+      // Advance past UTC midnight into the next day
+      vi.setSystemTime(new Date('2026-12-22T00:05:00Z'));
+
+      const nextDayRes = await onRequestPost({
+        request: new Request(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'CF-Connecting-IP': '198.51.100.99',
+          },
+          body: JSON.stringify({ count: 1 }),
+        }),
+        env: { CLAPS_KV: kv, CLAPS_SALT: 'test-salt' },
+        params: { path },
+      });
+      expect(nextDayRes.status).toBe(429);
+      expect(await nextDayRes.json()).toMatchObject({ claps: 50, userClaps: 50 });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('rejects invalid clap counts and paths with 400', async () => {
