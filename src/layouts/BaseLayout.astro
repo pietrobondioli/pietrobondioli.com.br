@@ -4,6 +4,7 @@ import { ClientRouter } from 'astro:transitions';
 import { BookOpen, FolderGit2, Home, Mail, Menu, Moon, Search, Sun, User, X } from 'lucide-react';
 import AchievementsWidget from '@/components/AchievementsWidget';
 import CommandPalette, { type PaletteArticle } from '@/components/CommandPalette';
+import MascotLogo from '@/components/MascotLogo.astro';
 import { GitHubIcon, LinkedInIcon } from '@/components/TechIcons';
 import { getArticleUrl, sortArticlesDesc } from '@/lib/articles';
 import {
@@ -88,7 +89,8 @@ const paletteLangUrls: Record<Locale, string> = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" href="/assets/icons/brand/corn-logo.png" />
     <meta name="generator" content={Astro.generator} />
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
@@ -144,12 +146,7 @@ const paletteLangUrls: Record<Locale, string> = {
           <!-- Brand -->
           <a href={`/${locale}/`} class="group block focus-visible:outline-[var(--color-spine-accent)]">
             <div class="flex items-center gap-2.5">
-              <span
-                class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--color-spine-border)] bg-[var(--color-spine-elevated)] font-display text-sm font-extrabold tracking-tight text-[var(--color-spine-text)] transition-colors group-hover:border-[var(--color-spine-accent)]"
-                aria-hidden="true"
-              >
-                PB<span class="text-[var(--color-spine-accent)]">.</span>
-              </span>
+              <MascotLogo size="sm" />
               <span class="font-display text-lg font-bold tracking-tight text-[var(--color-spine-text)]">
                 Pietro Bondioli
               </span>
@@ -308,13 +305,8 @@ const paletteLangUrls: Record<Locale, string> = {
       <!-- Mobile Header & Drawer -->
       <header class="sticky top-0 z-40 border-b border-[var(--color-spine-border)] bg-[var(--color-spine)] text-[var(--color-spine-text)] md:hidden">
         <div class="flex items-center justify-between px-4 py-3">
-          <a href={`/${locale}/`} class="flex items-center gap-2 focus-visible:outline-[var(--color-spine-accent)]">
-            <span
-              class="inline-flex h-7 w-7 items-center justify-center rounded border border-[var(--color-spine-border)] bg-[var(--color-spine-elevated)] font-display text-xs font-extrabold"
-              aria-hidden="true"
-            >
-              PB<span class="text-[var(--color-spine-accent)]">.</span>
-            </span>
+          <a href={`/${locale}/`} class="group flex items-center gap-2 focus-visible:outline-[var(--color-spine-accent)]">
+            <MascotLogo size="sm" class="h-7 w-7" />
             <span class="font-display text-base font-bold tracking-tight">Pietro Bondioli</span>
           </a>
 

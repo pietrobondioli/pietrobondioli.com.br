@@ -1,0 +1,51 @@
+---
+interface Props {
+  kind: 'syniti' | 'take-blip' | 'essencial' | 'freelance' | 'mackenzie';
+  alt: string;
+}
+
+const { kind, alt } = Astro.props;
+
+const rasterMap: Partial<Record<Props['kind'], string>> = {
+  'take-blip': '/assets/icons/about/take-blip-logo.png',
+  essencial: '/assets/icons/about/essencial-gestao-publica-logo.png',
+  mackenzie: '/assets/icons/about/mackenzie-logo.png',
+};
+
+const rasterSrc = rasterMap[kind];
+---
+
+{rasterSrc ? (
+  <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--border)] bg-white p-1 shadow-xs">
+    <img
+      src={rasterSrc}
+      alt={alt}
+      width="40"
+      height="40"
+      loading="lazy"
+      decoding="async"
+      class="h-full w-full object-contain"
+    />
+  </span>
+) : kind === 'syniti' ? (
+  <span
+    class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[#1f1635] text-white shadow-xs"
+    aria-hidden="true"
+  >
+    <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none">
+      <circle cx="12" cy="12" r="7.5" stroke="#a855f7" stroke-width="2" stroke-dasharray="30 10" stroke-linecap="round" />
+      <circle cx="12" cy="12" r="3.2" fill="#34d399" />
+    </svg>
+  </span>
+) : (
+  <span
+    class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[#0c2d25] text-[#34d399] shadow-xs"
+    aria-hidden="true"
+  >
+    <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m8 8-4 4 4 4" />
+      <path d="m16 8 4 4-4 4" />
+      <path d="m13 6-2 12" />
+    </svg>
+  </span>
+)}

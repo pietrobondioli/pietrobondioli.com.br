@@ -1,9 +1,10 @@
 ---
-import { GraduationCap, Mail } from 'lucide-react';
+import { Mail } from 'lucide-react';
+import BrandMark from '@/components/BrandMark.astro';
 import { GitHubIcon, LinkedInIcon, TechGlyph } from '@/components/TechIcons';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { LOCALES, type Locale, STRINGS } from '@/lib/i18n';
-import { EDUCATION, EXPERIENCE, SKILLS_GROUPS, SOCIAL_LINKS } from '@/lib/profile';
+import { EDUCATION, EXPERIENCE, SOCIAL_LINKS, TECH_STACK_GROUPS } from '@/lib/profile';
 
 export function getStaticPaths() {
   return LOCALES.map((lang) => ({ params: { lang } }));
@@ -41,32 +42,38 @@ const t = STRINGS[locale];
     </dl>
   </header>
 
-  <!-- Experience Timeline -->
+  <!-- Experience Timeline (Full Resume v2.1 Copy + Brand Icons) -->
   <section class="py-12 border-b border-[var(--border)]" aria-labelledby="experience-heading">
     <h2 id="experience-heading" class="font-heading text-2xl font-bold tracking-tight text-[var(--ink)]">
       {t.about.experienceHeading}
     </h2>
 
-    <ol class="mt-8 space-y-12">
+    <ol class="mt-8 space-y-14">
       {EXPERIENCE.map((item) => (
         <li class="relative border-l border-[var(--border-strong)] pl-6">
           <span
-            class="absolute -left-[5px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--bg)] bg-[var(--accent)]"
+            class="absolute -left-[5px] top-4 h-2.5 w-2.5 rounded-full border-2 border-[var(--bg)] bg-[var(--accent)]"
             aria-hidden="true"
           />
-          <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-            <h3 class="font-heading text-xl font-bold tracking-tight text-[var(--ink)]">
-              {item.company}
-            </h3>
-            <span class="font-mono text-xs text-[var(--muted)]">
-              {item.location[locale]}
-            </span>
+
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-center gap-3.5">
+              <BrandMark kind={item.brandKind} alt={item.company} />
+              <div>
+                <h3 class="font-heading text-xl font-bold tracking-tight text-[var(--ink)]">
+                  {item.company}
+                </h3>
+                <p class="font-mono text-xs text-[var(--muted)]">
+                  {item.location[locale]}
+                </p>
+              </div>
+            </div>
           </div>
 
-          <ul class="mt-2 space-y-1">
+          <ul class="mt-4 space-y-1">
             {item.roles.map((role) => (
               <li class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between text-sm">
-                <span class="font-medium text-[var(--accent)]">{role.title}</span>
+                <span class="font-semibold text-[var(--accent)]">{role.title}</span>
                 <span class="font-mono text-xs text-[var(--muted)] tabular-nums">
                   {role.period[locale]}
                 </span>
@@ -74,17 +81,22 @@ const t = STRINGS[locale];
             ))}
           </ul>
 
-          <p class="mt-3 max-w-[68ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
+          <p class="mt-3 max-w-[72ch] text-sm leading-relaxed text-[var(--ink-secondary)] italic">
             {item.summary[locale]}
           </p>
 
-          <ul class="mt-3 space-y-1.5 text-sm leading-relaxed text-[var(--muted)] list-disc pl-4 marker:text-[var(--accent)]">
-            {item.highlights[locale].map((bullet) => (
-              <li>{bullet}</li>
-            ))}
-          </ul>
+          {item.highlights[locale].length > 0 && (
+            <ul class="mt-4 space-y-2.5 text-sm leading-relaxed text-[var(--muted)] list-disc pl-4 marker:text-[var(--accent)]">
+              {item.highlights[locale].map((bullet) => (
+                <li class="max-w-[72ch]">
+                  <strong class="font-semibold text-[var(--ink)]">{bullet.title}:</strong>{' '}
+                  {bullet.detail}
+                </li>
+              ))}
+            </ul>
+          )}
 
-          <div class="mt-4 flex flex-wrap gap-1.5">
+          <div class="mt-5 flex flex-wrap gap-1.5">
             {item.stack.map((tech) => (
               <span class="rounded border border-[var(--border)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--ink-secondary)]">
                 {tech}
@@ -104,8 +116,8 @@ const t = STRINGS[locale];
       </h2>
       <div class="mt-4 space-y-4">
         {EDUCATION.map((edu) => (
-          <div class="flex items-start gap-3">
-            <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+          <div class="flex items-start gap-3.5">
+            <BrandMark kind={edu.brandKind} alt={edu.institution} />
             <div>
               <h3 class="font-heading text-base font-semibold text-[var(--ink)]">
                 {edu.institution}
@@ -133,13 +145,13 @@ const t = STRINGS[locale];
     </div>
   </section>
 
-  <!-- Core Stack with icons -->
+  <!-- Full Core Stack with brand-colored icons -->
   <section class="py-12 border-b border-[var(--border)]">
     <h2 class="font-heading text-xl font-bold tracking-tight text-[var(--ink)]">
       {t.about.skillsHeading}
     </h2>
-    <div class="mt-6 grid gap-6 sm:grid-cols-3">
-      {SKILLS_GROUPS.map((group) => (
+    <div class="mt-6 space-y-6">
+      {TECH_STACK_GROUPS.map((group) => (
         <div>
           <h3 class="font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
             {group.label[locale]}
@@ -147,8 +159,8 @@ const t = STRINGS[locale];
           <div class="mt-3 flex flex-wrap gap-1.5">
             {group.items.map((skill) => (
               <span class="inline-flex items-center gap-1.5 rounded border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 py-1 font-mono text-xs text-[var(--ink-secondary)]">
-                <TechGlyph id={skill.id} className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
-                <span>{skill.name}</span>
+                <TechGlyph id={skill.id} className="h-3.5 w-3.5 shrink-0" />
+                <span>{skill.label}</span>
               </span>
             ))}
           </div>
